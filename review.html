@@ -8019,12 +8019,12 @@ The same gap applies to `RunRemoteFromClone` when neither branch nor prefix is s
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="fc42d708-4b6d-4876-8f47-75aae5735e21#2" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="fc42d708-4b6d-4876-8f47-75aae5735e21#2" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L91-L94</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">Only the part count is validated, not the contents. Inputs such as `https://github.com//repo` or `git@github.com:/owner` yield `parts[0] == &#34;&#34;`, so a `Repo` with an empty `Owner` (or empty `Name`) is returned without error and gets propagated to the GitHub API calls. Reject empty owner/name parts as well.</div>
                 
@@ -8308,12 +8308,12 @@ The same gap applies to `RunRemoteFromClone` when neither branch nor prefix is s
         
             
             
-            <div class="comment-card" data-comment-card data-category="security" data-severity="high" data-mark-id="3aef287a-bb27-472d-821d-73271920de65#4" hidden>
+            <div class="comment-card" data-comment-card data-category="security" data-severity="high" data-mark-id="3aef287a-bb27-472d-821d-73271920de65#4" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-security">security</span>
                     <span class="comment-badge severity-high">high</span>
                     <span class="comment-lines sr-only">L382</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">`git.Config` wraps its failure as `failed to set git config %s=%s: %w` (see `internal/git/config.go:16`), and the key passed here embeds the installation token. Wrapping that error with `%w` therefore returns a credential-bearing error to callers where it can be logged or displayed. Don&#39;t forward the raw git error, or redact the token before returning.</div>
                 
