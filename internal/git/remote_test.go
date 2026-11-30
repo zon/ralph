@@ -299,8 +299,15 @@ func TestPullRebase_LeavesRunningRebaseAlone(t *testing.T) {
 	rebaseDir := filepath.Join(workDir, ".git", "rebase-merge")
 	require.NoError(t, os.MkdirAll(rebaseDir, 0755))
 
+	// Leave the worktree dirty: committing it now would mark any unmerged
+	// entries as resolved and fold conflict markers into the user's rebase.
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "README.md"), []byte("# dirty\n"), 0644))
+	headBefore := runGitForTest(t, workDir, "rev-parse", "HEAD")
+
 	require.Error(t, PullRebase(nil))
 	assert.DirExists(t, rebaseDir, "a rebase that was already running is left alone")
+	assert.Equal(t, headBefore, runGitForTest(t, workDir, "rev-parse", "HEAD"), "the dirty tree is not committed")
+	assert.True(t, HasUncommittedChanges(), "the dirty tree is left for the user's rebase")
 }
 
 func TestFetchBranch(t *testing.T) {

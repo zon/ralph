@@ -64,17 +64,23 @@ func PullRebase(auth *AuthConfig) error {
 		return nil
 	}
 
-	// git pull --rebase aborts when the worktree has uncommitted changes. A
-	// sub-process of the agent can still be writing tracked files when we get
-	// here, so sweep anything left over into a commit before pulling.
-	if err := CommitWorkingTree(workingTreeCommitMessage); err != nil {
-		return fmt.Errorf("failed to commit working tree before pull: %w", err)
+	// A rebase that was already running belongs to the user. Its index still
+	// holds unmerged entries, so committing here would mark the conflict files
+	// resolved and fold their conflict markers into the rebase as a stray
+	// commit. Leave it untouched and let the pull fail.
+	rebaseAlreadyRunning := rebaseInProgress()
+	if !rebaseAlreadyRunning {
+		// git pull --rebase aborts when the worktree has uncommitted changes. A
+		// sub-process of the agent can still be writing tracked files when we get
+		// here, so sweep anything left over into a commit before pulling.
+		if err := CommitWorkingTree(workingTreeCommitMessage); err != nil {
+			return fmt.Errorf("failed to commit working tree before pull: %w", err)
+		}
 	}
 
 	// A pull that stops on a conflict leaves conflict markers and a detached
 	// HEAD behind, which breaks every later git step, so abort the rebase this
-	// pull started. A rebase that was already running belongs to the user.
-	rebaseAlreadyRunning := rebaseInProgress()
+	// pull started.
 	_, err = runGit("pull", "--rebase", "origin", branch)
 	if err != nil {
 		if !rebaseAlreadyRunning {

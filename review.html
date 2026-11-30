@@ -7861,12 +7861,12 @@ The same gap applies to `RunRemoteFromClone` when neither branch nor prefix is s
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="4edb4eaf-412d-4b2d-b0c5-a041ea7ae84b#2" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="4edb4eaf-412d-4b2d-b0c5-a041ea7ae84b#2" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L66-L68</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">The working tree is committed before checking whether a rebase is already running. In the exact scenario this function claims to protect (a rebase started by the user), the index still contains unmerged entries: `CommitWorkingTree` runs `git add -A`, which marks the conflict-marker files as resolved, and the subsequent `git commit` succeeds and folds those conflict markers into the user&#39;s rebase history as a stray commit. Determine `rebaseInProgress()` before committing and skip the commit (or return a clear error) when a rebase is already in progress, so the pre-existing rebase is left untouched.</div>
                 
