@@ -7953,12 +7953,12 @@ The same gap applies to `RunRemoteFromClone` when neither branch nor prefix is s
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="fc42d708-4b6d-4876-8f47-75aae5735e21#0" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="fc42d708-4b6d-4876-8f47-75aae5735e21#0" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L80-L84</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">The host match uses `strings.Contains(remoteURL, &#34;github.com/&#34;)`, so any URL whose host merely *contains* `github.com` (e.g. `https://notgithub.com/acme/repo.git`, `https://mirror.example.com/github.com/acme/repo.git`) is accepted and silently mapped to `github.com/acme/repo`. Since `ParseRemoteURL` is also used on user-supplied URLs (`internal/workflow/generate.go`), this can misidentify the target repository. Parse the URL and require an exact host match (or anchor a regexp on the scheme/`git@` prefix).</div>
                 
