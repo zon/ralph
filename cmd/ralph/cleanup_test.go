@@ -138,6 +138,22 @@ func TestHandleSignal(t *testing.T) {
 	}
 }
 
+func TestHandleSignalNilOutput(t *testing.T) {
+	m := NewManager(nil)
+
+	var cleanupCalled bool
+	m.exitFn = func(int) { cleanupCalled = true }
+	m.RegisterCleanup(func() {
+		cleanupCalled = true
+	})
+
+	sigChan := make(chan os.Signal, 1)
+	go m.handleSignal(sigChan)
+	sigChan <- syscall.SIGTERM
+
+	assert.Eventually(t, func() bool { return cleanupCalled }, time.Second, 10*time.Millisecond)
+}
+
 func TestHandleSignalStopsNotifications(t *testing.T) {
 	m := NewManager(output.NewClient(os.Stdout, os.Stderr, false))
 

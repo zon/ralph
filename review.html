@@ -3610,12 +3610,12 @@ nav.breadcrumb a:focus-visible {
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="c25b9b4e-902b-4200-a3d9-993e8927265b#3" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="c25b9b4e-902b-4200-a3d9-993e8927265b#3" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L52</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">`m.out` is dereferenced unconditionally, but `NewManager(nil)` is an accepted construction (used by the existing tests). A nil client would panic inside the signal goroutine before any cleanup runs and before `exitFn` is invoked. Guard the logging or default `out` to a no-op/`os.Stderr` client in `NewManager`.</div>
                 
