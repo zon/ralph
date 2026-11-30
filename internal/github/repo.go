@@ -3,6 +3,7 @@ package github
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"strings"
 
 	"github.com/zon/ralph/internal/git"
@@ -77,11 +78,8 @@ func ParseRemoteURL(remoteURL string) (Repo, error) {
 
 	if strings.HasPrefix(remoteURL, "git@github.com:") {
 		repoPath = strings.TrimPrefix(remoteURL, "git@github.com:")
-	} else if strings.Contains(remoteURL, "github.com/") {
-		parts := strings.Split(remoteURL, "github.com/")
-		if len(parts) > 1 {
-			repoPath = parts[1]
-		}
+	} else if u, err := url.Parse(remoteURL); err == nil && strings.EqualFold(u.Host, "github.com") {
+		repoPath = strings.TrimPrefix(u.Path, "/")
 	} else {
 		return Repo{}, fmt.Errorf("not a GitHub repository URL: %s", git.RedactCredentials(remoteURL))
 	}

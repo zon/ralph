@@ -48,6 +48,24 @@ func TestParseRemoteURL(t *testing.T) {
 			errContains: "not a GitHub repository URL",
 		},
 		{
+			name:        "lookalike host ending in github.com",
+			remoteURL:   "https://notgithub.com/acme/my-repo.git",
+			wantErr:     true,
+			errContains: "not a GitHub repository URL",
+		},
+		{
+			name:        "lookalike host with github.com in path",
+			remoteURL:   "https://mirror.example.com/github.com/acme/my-repo.git",
+			wantErr:     true,
+			errContains: "not a GitHub repository URL",
+		},
+		{
+			name:      "ssh scheme",
+			remoteURL: "ssh://git@github.com/acme/my-repo.git",
+			wantName:  "my-repo",
+			wantOwner: "acme",
+		},
+		{
 			name:           "non-GitHub URL with credentials",
 			remoteURL:      "https://x-access-token:ghp_secret@gitlab.com/acme/my-repo.git",
 			wantErr:        true,
