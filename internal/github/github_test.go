@@ -40,6 +40,16 @@ func TestExtractExistingPRURL(t *testing.T) {
 			errStr:   "https://github.com/zon/ralph/pull/456\nSome other text",
 			expected: "https://github.com/zon/ralph/pull/456",
 		},
+		{
+			name:     "ignore unrelated URL before PR URL",
+			errStr:   "See https://docs.github.com/en/pull-requests for help\nhttps://github.com/zon/ralph/pull/789",
+			expected: "https://github.com/zon/ralph/pull/789",
+		},
+		{
+			name:     "URL embedded in text",
+			errStr:   "a pull request already exists at https://github.com/zon/ralph/pull/321.",
+			expected: "https://github.com/zon/ralph/pull/321",
+		},
 	}
 
 	for _, tt := range tests {
@@ -72,6 +82,24 @@ func TestParsePRURL(t *testing.T) {
 		{
 			name:     "no URL in output",
 			output:   "Something else",
+			expected: "",
+			err:      true,
+		},
+		{
+			name:     "ignore unrelated URL before PR URL",
+			output:   "See https://docs.github.com/en/pull-requests for help\nhttps://github.com/zon/ralph/pull/789",
+			expected: "https://github.com/zon/ralph/pull/789",
+			err:      false,
+		},
+		{
+			name:     "URL embedded in text",
+			output:   "Pull request created at https://github.com/zon/ralph/pull/202.",
+			expected: "https://github.com/zon/ralph/pull/202",
+			err:      false,
+		},
+		{
+			name:     "no PR URL when only unrelated URL is present",
+			output:   "See https://docs.github.com/en/pull-requests for help",
 			expected: "",
 			err:      true,
 		},
