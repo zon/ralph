@@ -18,6 +18,9 @@ type Manager struct {
 }
 
 func NewManager(out *output.Client) *Manager {
+	if out == nil {
+		out = output.NewClient(os.Stderr, os.Stderr, false)
+	}
 	return &Manager{
 		cleanupFn: make([]func(), 0),
 		exitFn:    os.Exit,
