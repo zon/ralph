@@ -67,6 +67,30 @@ func TestParseRemoteURL(t *testing.T) {
 			errContains: "invalid repository path",
 		},
 		{
+			name:        "empty owner in HTTPS URL",
+			remoteURL:   "https://github.com//repo",
+			wantErr:     true,
+			errContains: "invalid repository path",
+		},
+		{
+			name:        "empty owner in SSH URL",
+			remoteURL:   "git@github.com:/repo",
+			wantErr:     true,
+			errContains: "invalid repository path",
+		},
+		{
+			name:        "empty name in HTTPS URL",
+			remoteURL:   "https://github.com/owner/",
+			wantErr:     true,
+			errContains: "invalid repository path",
+		},
+		{
+			name:        "empty name in SSH URL",
+			remoteURL:   "git@github.com:owner/",
+			wantErr:     true,
+			errContains: "invalid repository path",
+		},
+		{
 			name:      "HTTPS with x-access-token credentials",
 			remoteURL: "https://x-access-token:ghp_abc123@github.com/owner/repo.git",
 			wantName:  "repo",

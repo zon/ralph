@@ -89,7 +89,7 @@ func ParseRemoteURL(remoteURL string) (Repo, error) {
 	repoPath = strings.TrimSuffix(repoPath, ".git")
 
 	parts := strings.Split(repoPath, "/")
-	if len(parts) < 2 {
+	if len(parts) < 2 || parts[0] == "" || parts[1] == "" {
 		return Repo{}, fmt.Errorf("invalid repository path: %s", repoPath)
 	}
 
