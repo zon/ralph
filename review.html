@@ -8847,12 +8847,12 @@ if info.Mode().IsRegular() {
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="7339256c-0f57-4061-82c0-671ce18d7580#0" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="7339256c-0f57-4061-82c0-671ce18d7580#0" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L32-L37</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">PR URL extraction from `gh` output is fragile and the two helpers can disagree. `extractExistingPRURL` only accepts a line whose trimmed text starts with `http` and accepts any http URL (docs links, hints, a different PR), so a wrong match can edit the wrong PR; meanwhile `parsePRURL` keeps the last such line while `extractExistingPRURL` keeps the first. Prefer locating a URL containing `/pull/&lt;number&gt;` anywhere in the message and share one parser between the two helpers. Also rename the `output` parameter, which shadows the imported `output` package.</div>
                 

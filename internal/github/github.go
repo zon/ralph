@@ -4,10 +4,19 @@ import (
 	"bytes"
 	"fmt"
 	"os/exec"
+	"regexp"
 	"strings"
 
 	"github.com/zon/ralph/internal/output"
 )
+
+// prURLPattern matches a pull request URL anywhere in gh output. It requires a
+// /pull/<number> path so unrelated links such as documentation are ignored.
+var prURLPattern = regexp.MustCompile(`https?://[^\s]+/pull/[0-9]+`)
+
+func findPRURL(text string) string {
+	return prURLPattern.FindString(text)
+}
 
 func handleExistingPR(out *output.Client, err error, errStr, outStr, title, body string) (string, error) {
 	// GitHub rejects the PR when the head branch has no commits ahead of base.
@@ -29,13 +38,7 @@ func handleExistingPR(out *output.Client, err error, errStr, outStr, title, body
 }
 
 func extractExistingPRURL(errStr string) string {
-	for _, line := range strings.Split(errStr, "\n") {
-		trimmed := strings.TrimSpace(line)
-		if strings.HasPrefix(trimmed, "http") {
-			return trimmed
-		}
-	}
-	return ""
+	return findPRURL(errStr)
 }
 
 func updateExistingPR(out *output.Client, prURL, title, body string) (string, error) {
@@ -54,19 +57,10 @@ func updateExistingPR(out *output.Client, prURL, title, body string) (string, er
 	return prURL, nil
 }
 
-func parsePRURL(out *output.Client, output string) (string, error) {
-	lines := strings.Split(output, "\n")
-
-	prURL := ""
-	for _, line := range lines {
-		trimmed := strings.TrimSpace(line)
-		if strings.HasPrefix(trimmed, "http") {
-			prURL = trimmed
-		}
-	}
-
+func parsePRURL(out *output.Client, outStr string) (string, error) {
+	prURL := findPRURL(outStr)
 	if prURL == "" {
-		return "", fmt.Errorf("failed to parse PR URL from gh output: %s", output)
+		return "", fmt.Errorf("failed to parse PR URL from gh output: %s", outStr)
 	}
 
 	out.Debugf("Created PR: %s", prURL)
