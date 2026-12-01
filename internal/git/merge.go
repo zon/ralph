@@ -1,7 +1,9 @@
 package git
 
 import (
+	"errors"
 	"fmt"
+	"os/exec"
 	"strings"
 )
 
@@ -39,9 +41,16 @@ func AbortMerge() error {
 // Returns true if the branch exists locally and is ahead of the merge base
 // with HEAD.
 func NeedsMerge(branch string) (bool, error) {
-	_, err := runGit("rev-parse", "--verify", branch)
+	out, err := runGit("rev-parse", "--verify", "--quiet", branch+"^{commit}")
 	if err != nil {
-		return false, nil
+		// A missing ref exits non-zero with no output. Any other failure, such as
+		// a missing git binary or a corrupt repository, must surface instead of
+		// being mistaken for a branch that is already contained.
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) && out == "" {
+			return false, nil
+		}
+		return false, fmt.Errorf("failed to resolve branch %q: %w", branch, err)
 	}
 	mergeBase, err := runGit("merge-base", "HEAD", branch)
 	if err != nil {

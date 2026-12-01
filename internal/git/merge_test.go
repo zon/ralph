@@ -188,6 +188,22 @@ func TestNeedsMerge(t *testing.T) {
 		require.NoError(t, err)
 		assert.False(t, needsMerge, "a base branch that cannot be resolved needs no merge")
 	})
+
+	t.Run("git failure other than a missing ref surfaces", func(t *testing.T) {
+		t.Chdir(t.TempDir())
+
+		_, err := NeedsMerge("main")
+		require.Error(t, err, "a git failure outside a repository must not look like a contained branch")
+	})
+
+	t.Run("missing git binary surfaces", func(t *testing.T) {
+		tempDir := setupTestRepo(t)
+		t.Chdir(tempDir)
+		t.Setenv("PATH", t.TempDir())
+
+		_, err := NeedsMerge("main")
+		require.Error(t, err, "a missing git binary must not look like a contained branch")
+	})
 }
 
 // writeAndCommit stages a file with the given content and commits it on the
