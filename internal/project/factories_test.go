@@ -72,6 +72,15 @@ func TestThatReportsComplete(t *testing.T) {
 	assert.Equal(t, []int{1, 3}, []int{incomplete[0].Index, incomplete[1].Index})
 }
 
+func TestThatReportsCompleteWithNoIndices(t *testing.T) {
+	client := ThatReportsComplete()
+	proj := WithItems(3)
+	incomplete, err := client.Incomplete(proj, "main")
+	require.NoError(t, err)
+	require.Len(t, incomplete, 3)
+	assert.Equal(t, []int{0, 1, 2}, []int{incomplete[0].Index, incomplete[1].Index, incomplete[2].Index})
+}
+
 func TestThatReportsCompleteThenAllComplete(t *testing.T) {
 	client := ThatReportsComplete(0).ThenAllComplete()
 	proj := WithItems(3)

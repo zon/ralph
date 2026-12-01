@@ -78,7 +78,7 @@ func ThatAlwaysReportsIncomplete() *MockProject {
 // ThatReportsComplete returns a project client whose Complete returns the
 // given indices, so Incomplete returns the rest of the resolved array.
 func ThatReportsComplete(indices ...int) *MockProject {
-	return &MockProject{completeIndices: indices}
+	return &MockProject{completeIndices: append([]int{}, indices...)}
 }
 
 // ThatFailsResolution returns a project client whose Resolve fails with an
