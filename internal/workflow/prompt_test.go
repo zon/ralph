@@ -89,6 +89,16 @@ func TestGeneratePromptWorkflowCarriesPrefix(t *testing.T) {
 	assert.Equal(t, "Add the endpoint.", argValue(args, "--prompt"))
 }
 
+// TestGeneratePromptWorkflowRejectsMultiplePrefixes asserts the generator
+// rejects more than one prompt prefix instead of silently using the first.
+func TestGeneratePromptWorkflowRejectsMultiplePrefixes(t *testing.T) {
+	ctx := &execcontext.Context{}
+
+	_, err := GeneratePromptWorkflow(ctx, "my-feature", "main", "Add the endpoint.", "main", "git@github.com:test/repo.git", "", "update", "review")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "expected at most one prompt prefix")
+}
+
 // TestGeneratePromptWorkflowCarriesNamePrefix asserts a launcher target names
 // its agent workflow <prefix>-<event>- so each event reads at a glance.
 func TestGeneratePromptWorkflowCarriesNamePrefix(t *testing.T) {

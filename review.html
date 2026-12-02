@@ -11748,12 +11748,12 @@ Return the error for the first case and reap the leader before returning on ESRC
         
             
             
-            <div class="comment-card" data-comment-card data-category="maintainability" data-severity="medium" data-mark-id="e3b8dc7d-81a6-4a8c-a2b3-e3c5273bc57c#1" hidden>
+            <div class="comment-card" data-comment-card data-category="maintainability" data-severity="medium" data-mark-id="e3b8dc7d-81a6-4a8c-a2b3-e3c5273bc57c#1" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-maintainability">maintainability</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L165-L168</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">The variadic `prefix ...string` accepts any number of values but only `prefix[0]` is used; callers passing two or more prefixes silently get a workflow built from the first one, with no error. Either make the parameter a plain optional `prefix string`, or reject more than one element so the mismatch is visible.</div>
                 
