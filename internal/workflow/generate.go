@@ -162,6 +162,9 @@ func GeneratePromptWorkflowWithConfig(ctx *execcontext.Context, ralphConfig *con
 		return nil, err
 	}
 
+	if len(prefix) > 1 {
+		return nil, fmt.Errorf("expected at most one prompt prefix, got %d", len(prefix))
+	}
 	promptPrefix := ""
 	if len(prefix) > 0 {
 		promptPrefix = prefix[0]
