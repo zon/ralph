@@ -7724,12 +7724,12 @@ The same gap applies to `RunRemoteFromClone` when neither branch nor prefix is s
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="e45125eb-3f50-42e3-b077-b781e4801d6d#0" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="e45125eb-3f50-42e3-b077-b781e4801d6d#0" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L30-L33</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">This swallows every failure of `git rev-parse --verify`, not just the &#34;ref does not exist&#34; case. If git fails for an unrelated reason (not a git repository, corrupt/partial clone, git binary missing, etc.), `NeedsMerge` reports `(false, nil)`, so `basesync.Sync` silently skips the base-branch merge and execution continues as if the branch were already contained. Keeping the &#34;ref missing means no merge needed&#34; contract is fine, but it should be limited to that case, e.g. by resolving the ref with `rev-parse --verify --quiet &lt;branch&gt;^{commit}` and checking the process exit/output for a missing-ref condition, returning the error otherwise.</div>
                 
