@@ -100,6 +100,71 @@ func TestChdirNonexistent(t *testing.T) {
 	require.Contains(t, err.Error(), "failed to change directory")
 }
 
+func TestLink(t *testing.T) {
+	out := output.NewClient(io.Discard, io.Discard, false)
+
+	t.Run("creates the link when the path is absent", func(t *testing.T) {
+		cwd := t.TempDir()
+		workspaceDir := t.TempDir()
+		require.NoError(t, os.WriteFile(filepath.Join(workspaceDir, "config.yaml"), []byte("data"), 0644))
+
+		require.NoError(t, link(cwd, workspaceDir, "config.yaml", "", out))
+
+		target, err := os.Readlink(filepath.Join(cwd, "config.yaml"))
+		require.NoError(t, err)
+		assert.Equal(t, filepath.Join(workspaceDir, "config.yaml"), target)
+	})
+
+	t.Run("accepts an existing link to the same source", func(t *testing.T) {
+		cwd := t.TempDir()
+		workspaceDir := t.TempDir()
+		src := filepath.Join(workspaceDir, "config.yaml")
+		require.NoError(t, os.WriteFile(src, []byte("data"), 0644))
+		linkPath := filepath.Join(cwd, "config.yaml")
+		require.NoError(t, os.Symlink(src, linkPath))
+
+		require.NoError(t, link(cwd, workspaceDir, "config.yaml", "", out))
+
+		target, err := os.Readlink(linkPath)
+		require.NoError(t, err)
+		assert.Equal(t, src, target)
+	})
+
+	t.Run("rejects an existing regular file", func(t *testing.T) {
+		cwd := t.TempDir()
+		workspaceDir := t.TempDir()
+		require.NoError(t, os.WriteFile(filepath.Join(workspaceDir, "config.yaml"), []byte("data"), 0644))
+		require.NoError(t, os.WriteFile(filepath.Join(cwd, "config.yaml"), []byte("stale"), 0644))
+
+		err := link(cwd, workspaceDir, "config.yaml", "", out)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "already exists")
+	})
+
+	t.Run("rejects an existing link to another source", func(t *testing.T) {
+		cwd := t.TempDir()
+		workspaceDir := t.TempDir()
+		require.NoError(t, os.WriteFile(filepath.Join(workspaceDir, "config.yaml"), []byte("data"), 0644))
+		other := filepath.Join(t.TempDir(), "other.yaml")
+		require.NoError(t, os.WriteFile(other, []byte("other"), 0644))
+		require.NoError(t, os.Symlink(other, filepath.Join(cwd, "config.yaml")))
+
+		err := link(cwd, workspaceDir, "config.yaml", "", out)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "already exists")
+	})
+
+	t.Run("returns nothing to link when no destination is set", func(t *testing.T) {
+		require.NoError(t, link(t.TempDir(), "/workspace", "", "", out))
+	})
+
+	t.Run("reports a missing source", func(t *testing.T) {
+		err := link(t.TempDir(), "/workspace", filepath.Join(t.TempDir(), "missing"), "", out)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to stat source")
+	})
+}
+
 func TestConstants(t *testing.T) {
 	require.Equal(t, "/secrets/opencode", DefaultOpenCodeSecretsDir)
 	require.Equal(t, "/workspace", DefaultWorkspaceDir)

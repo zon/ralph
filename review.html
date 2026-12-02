@@ -11962,12 +11962,12 @@ Return the error for the first case and reap the leader before returning on ESRC
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="ecd37f57-d1ef-4d0d-9d8e-fac1999c538c#2" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="ecd37f57-d1ef-4d0d-9d8e-fac1999c538c#2" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L138-L140</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">This silently returns success whenever `linkPath` exists, regardless of whether it is a symlink to `src` or an unrelated regular file/stale symlink pointing somewhere else. A leftover file from a previous run means the expected config link is never created while the caller believes setup succeeded, and non-`IsNotExist` `Lstat` errors are ignored and fall through to a confusing `os.Symlink` failure.</div>
                 

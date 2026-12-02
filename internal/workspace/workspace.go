@@ -135,8 +135,15 @@ func link(cwd, workspaceDir, destFile, destDir string, out *output.Client) error
 		return fmt.Errorf("failed to create parent directory for %s: %w", linkPath, err)
 	}
 
-	if _, err := os.Lstat(linkPath); err == nil {
-		return nil
+	if info, err := os.Lstat(linkPath); err == nil {
+		if info.Mode()&os.ModeSymlink != 0 {
+			if existing, readErr := os.Readlink(linkPath); readErr == nil && existing == src {
+				return nil
+			}
+		}
+		return fmt.Errorf("link path %s already exists and is not a symlink to %s", linkPath, src)
+	} else if !os.IsNotExist(err) {
+		return fmt.Errorf("failed to inspect link path %s: %w", linkPath, err)
 	}
 
 	out.Infof("Linking %s -> %s", linkPath, src)
