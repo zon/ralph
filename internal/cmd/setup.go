@@ -107,7 +107,15 @@ func (c *setupLocalReadinessClient) ConfirmGitReady() error {
 	if !git.InsideRepository() {
 		return c.notReady("git", "not inside a git repository")
 	}
-	if git.ConfigGet("user.name") == "" || git.ConfigGet("user.email") == "" {
+	name, err := git.ConfigGet("user.name")
+	if err != nil {
+		return c.notReady("git", err.Error())
+	}
+	email, err := git.ConfigGet("user.email")
+	if err != nil {
+		return c.notReady("git", err.Error())
+	}
+	if name == "" || email == "" {
 		return c.notReady("git", "configure a git identity with user.name and user.email")
 	}
 	c.out.Success("git ready")
