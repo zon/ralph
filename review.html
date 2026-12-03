@@ -7185,12 +7185,12 @@ The same gap applies to `RunRemoteFromClone` when neither branch nor prefix is s
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="b1ecb704-3108-4ade-9cc5-b1f6ba8cbe21#0" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="b1ecb704-3108-4ade-9cc5-b1f6ba8cbe21#0" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L21-L24</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">Every failure of `git config --get` is folded into `&#34;&#34;`, so callers cannot distinguish &#34;key is not set&#34; from &#34;git failed&#34; (git binary missing, unreadable/invalid config, or a key stored with multiple values, where `--get` exits non-zero and returns no value). This contradicts the doc comment, which promises `&#34;&#34;` only when the key is unset. At the current call site (internal/cmd/setup.go:110) a transient git failure therefore makes the tool report that `user.name`/`user.email` are not configured. Consider returning `(string, error)` and letting the caller decide, or documenting the function as deliberately best-effort.</div>
                 
