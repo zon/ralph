@@ -10060,12 +10060,12 @@ func topWorkflow(names []string) (string, error) {
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="a5bc9eeb-75de-414b-a53f-a8406cabc9e9#0" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="a5bc9eeb-75de-414b-a53f-a8406cabc9e9#0" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L163-L166</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">The error from `TokenFromSecret` is silently dropped and converted into a success (`nil` error). This is reachable in production: `TokenFromSecret` propagates k8s `GetSecretData` failures (RBAC/permission errors, transient API errors), so a real read failure is reported to the user as &#34;secret unchanged - reused existing&#34; with no indication that the token could not be read and the workflow-scope check was skipped. Swallowing it may be intentional (the scope check is advisory), but then it must be documented here like `checkWorkflowScope` is; otherwise the failure should be surfaced.</div>
                 

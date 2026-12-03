@@ -160,6 +160,8 @@ func (c *SetupCmd) configureGitHub(k8sCtx K8sContext, flags Flags) (githubSetup,
 		return githubSetup{}, err
 	}
 	if exists {
+		// Best effort: the Secret already exists, so a failed read only leaves
+		// the workflow scope unknown instead of failing preparation.
 		token, err := c.GitHub.TokenFromSecret(k8sCtx)
 		if err != nil {
 			return githubSetup{reused: true}, nil
