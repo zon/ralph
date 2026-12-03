@@ -117,6 +117,27 @@ func TestThatReportsCompleteThenAllComplete(t *testing.T) {
 	assert.Empty(t, second, "later calls report every item complete")
 }
 
+func TestThenAllCompleteChainsWithEveryFactory(t *testing.T) {
+	tests := []struct {
+		name   string
+		client *MockProject
+	}{
+		{name: "always incomplete", client: ThatAlwaysReportsIncomplete().ThenAllComplete()},
+		{name: "incomplete until", client: ThatReportsIncompleteUntil(5).ThenAllComplete()},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			proj := WithItems(3)
+			first, err := tt.client.Incomplete(proj, "main")
+			require.NoError(t, err)
+			require.Len(t, first, 3, "the first call reports the configured items incomplete")
+			second, err := tt.client.Incomplete(proj, "main")
+			require.NoError(t, err)
+			assert.Empty(t, second, "later calls report every item complete")
+		})
+	}
+}
+
 func TestThatFailsResolution(t *testing.T) {
 	client := ThatFailsResolution()
 	proj, err := client.Resolve("/tmp/project.yaml", ".")

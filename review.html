@@ -10674,12 +10674,12 @@ func topWorkflow(names []string) (string, error) {
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="9256549c-6862-4e89-b935-b79ce6a07260#2" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="9256549c-6862-4e89-b935-b79ce6a07260#2" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L141-L143</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">`ThenAllComplete` is only consulted inside the `m.completeIndices != nil` branch of `Incomplete`. Chaining it onto the other factories (`ThatAlwaysReportsIncomplete().ThenAllComplete()`, `ThatReportsIncompleteUntil(n).ThenAllComplete()`) sets the flag but the switch cases above still win, so later calls keep reporting incomplete items and a loop that was supposed to finish after one iteration never ends. The modifier is documented as generally applicable, so evaluate it before the switch (or make the other cases respect it).</div>
                 
