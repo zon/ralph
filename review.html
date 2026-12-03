@@ -11703,12 +11703,12 @@ Return the error for the first case and reap the leader before returning on ESRC
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="e3b8dc7d-81a6-4a8c-a2b3-e3c5273bc57c#0" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="e3b8dc7d-81a6-4a8c-a2b3-e3c5273bc57c#0" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L39-L44</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">Instructions read failures other than &#34;file does not exist&#34; are silently swallowed: `err == nil` collapses permission errors, I/O errors, and a missing file into the same empty-instructions outcome. The caller then submits a workflow with no instructions and no indication of why. Also note the path is resolved against `cwd`; when the process runs from a subdirectory the repository-root `.ralph/instructions.md` is never found. Suggest distinguishing `os.IsNotExist` and returning a wrapped error for any other failure.</div>
                 

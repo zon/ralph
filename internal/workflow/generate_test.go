@@ -872,6 +872,19 @@ func TestGenerateCommandWorkflow(t *testing.T) {
 	}, args, "Flags should come before -- so they are not read as command tokens")
 }
 
+// TestGenerateWorkflow_InstructionsReadError asserts a non-missing instructions
+// file read failure is returned instead of silently producing a workflow with
+// empty instructions.
+func TestGenerateWorkflow_InstructionsReadError(t *testing.T) {
+	dir := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(dir, ".ralph", "instructions.md"), 0755))
+	t.Chdir(dir)
+
+	_, err := GenerateWorkflow(&execcontext.Context{}, "test-project", "main", "test-project", "main", "", false, "git@github.com:test/repo.git", "project.yaml")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to read instructions file")
+}
+
 // TestGenerateCommandWorkflowKubeTargetingOverride asserts the --context and
 // --namespace overrides on `ralph command` take precedence over the workflow
 // context and namespace in .ralph/config.yaml for the submitted workflow and
