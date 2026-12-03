@@ -126,8 +126,17 @@ func (m *MockProject) Resolve(path string, query string) (*Project, error) {
 // complete indices' items.
 func (m *MockProject) Complete(proj *Project, base string) ([]string, error) {
 	m.lastBase = base
+	return m.completeHashes(proj)
+}
+
+// completeHashes returns the hashes of the configured complete indices,
+// failing clearly when an index falls outside the resolved item array.
+func (m *MockProject) completeHashes(proj *Project) ([]string, error) {
 	hashes := make([]string, 0, len(m.completeIndices))
 	for _, i := range m.completeIndices {
+		if i < 0 || i >= len(proj.Items) {
+			return nil, fmt.Errorf("mock complete index %d out of range for %d items", i, len(proj.Items))
+		}
 		hashes = append(hashes, proj.Items[i].Hash())
 	}
 	return hashes, nil
@@ -152,9 +161,13 @@ func (m *MockProject) Incomplete(proj *Project, base string) ([]Item, error) {
 		if m.thenAllComplete && m.incompleteCount > 1 {
 			return nil, nil
 		}
-		complete := make(map[string]struct{}, len(m.completeIndices))
-		for _, i := range m.completeIndices {
-			complete[proj.Items[i].Hash()] = struct{}{}
+		hashes, err := m.completeHashes(proj)
+		if err != nil {
+			return nil, err
+		}
+		complete := make(map[string]struct{}, len(hashes))
+		for _, hash := range hashes {
+			complete[hash] = struct{}{}
 		}
 		incomplete := make([]Item, 0, len(proj.Items))
 		for _, it := range proj.Items {
