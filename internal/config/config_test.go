@@ -767,11 +767,13 @@ func TestLoadInstructions_MergeInstructionsFileIgnored(t *testing.T) {
 	configDir := filepath.Join(tmpDir, ".ralph")
 	require.NoError(t, os.Mkdir(configDir, 0755))
 
-	instructions := loadInstructions(configDir)
+	instructions, err := loadInstructions(configDir)
+	require.NoError(t, err)
 
 	require.NoError(t, os.WriteFile(filepath.Join(configDir, "merge-instructions.md"), []byte("Custom merge instructions"), 0644))
 
-	withMerge := loadInstructions(configDir)
+	withMerge, err := loadInstructions(configDir)
+	require.NoError(t, err)
 	assert.Equal(t, instructions, withMerge, "merge-instructions.md must not be read into development instructions")
 	assert.Empty(t, withMerge)
 }
@@ -1121,7 +1123,8 @@ func TestLoadInstructions(t *testing.T) {
 		configDir := filepath.Join(tmpDir, ".ralph")
 		require.NoError(t, os.Mkdir(configDir, 0755))
 
-		instructions := loadInstructions(configDir)
+		instructions, err := loadInstructions(configDir)
+		require.NoError(t, err)
 		assert.Empty(t, instructions)
 	})
 
@@ -1133,7 +1136,25 @@ func TestLoadInstructions(t *testing.T) {
 		customInstructions := "Custom instructions"
 		require.NoError(t, os.WriteFile(filepath.Join(configDir, "instructions.md"), []byte(customInstructions), 0644))
 
-		instructions := loadInstructions(configDir)
+		instructions, err := loadInstructions(configDir)
+		require.NoError(t, err)
 		assert.Equal(t, customInstructions, instructions)
+	})
+
+	t.Run("file exists but unreadable returns error", func(t *testing.T) {
+		if os.Getuid() == 0 {
+			t.Skip("skipping permission test when running as root")
+		}
+		tmpDir := t.TempDir()
+		configDir := filepath.Join(tmpDir, ".ralph")
+		require.NoError(t, os.Mkdir(configDir, 0755))
+		instructionsPath := filepath.Join(configDir, "instructions.md")
+		require.NoError(t, os.WriteFile(instructionsPath, []byte("secret"), 0000))
+		defer os.Chmod(instructionsPath, 0644)
+
+		instructions, err := loadInstructions(configDir)
+		require.Error(t, err)
+		assert.Empty(t, instructions)
+		assert.Contains(t, err.Error(), "failed to read instructions file")
 	})
 }
