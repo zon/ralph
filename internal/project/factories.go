@@ -147,6 +147,9 @@ func (m *MockProject) completeHashes(proj *Project) ([]string, error) {
 func (m *MockProject) Incomplete(proj *Project, base string) ([]Item, error) {
 	m.incompleteCount++
 	m.lastBase = base
+	if m.thenAllComplete && m.incompleteCount > 1 {
+		return nil, nil
+	}
 	switch {
 	case m.allComplete:
 		return nil, nil
@@ -158,9 +161,6 @@ func (m *MockProject) Incomplete(proj *Project, base string) ([]Item, error) {
 		}
 		return cloneItems(proj.Items), nil
 	case m.completeIndices != nil:
-		if m.thenAllComplete && m.incompleteCount > 1 {
-			return nil, nil
-		}
 		hashes, err := m.completeHashes(proj)
 		if err != nil {
 			return nil, err
