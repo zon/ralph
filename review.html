@@ -7290,12 +7290,12 @@ The same gap applies to `RunRemoteFromClone` when neither branch nor prefix is s
         
             
             
-            <div class="comment-card" data-comment-card data-category="security" data-severity="medium" data-mark-id="cfc81453-9ddf-487f-bace-a24157c1ce3f#1" hidden>
+            <div class="comment-card" data-comment-card data-category="security" data-severity="medium" data-mark-id="cfc81453-9ddf-487f-bace-a24157c1ce3f#1" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-security">security</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L13</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">`owner` and `repo` are interpolated directly into the `gh api` endpoint argument without validation. `gh api` also accepts a full URL and arbitrary query strings, so a caller-supplied value such as `owner = &#34;../orgs/other&#34;` or an absolute URL can change the endpoint (and could route the authenticated request, including the gh token, to an attacker-controlled host). Validate/escape owner and repo (e.g. reject `/`, `..`, `?`, `#`, and `://`) or use `--method GET` with a properly constructed escaped path before invoking gh.</div>
                 
