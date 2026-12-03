@@ -39,8 +39,15 @@ func GenerateWorkflow(ctx *execcontext.Context, projectName, cloneBranch, projec
 	var instructions string
 	if ctx.InstructionsMD() != "" {
 		instructions = ctx.InstructionsMD()
-	} else if data, err := os.ReadFile(filepath.Join(cwd, ".ralph", "instructions.md")); err == nil {
-		instructions = string(data)
+	} else {
+		data, err := os.ReadFile(filepath.Join(cwd, ".ralph", "instructions.md"))
+		if err != nil {
+			if !os.IsNotExist(err) {
+				return nil, fmt.Errorf("failed to read instructions file: %w", err)
+			}
+		} else {
+			instructions = string(data)
+		}
 	}
 
 	return GenerateWorkflowWithGitInfo(ctx, projectName, repoURL, cloneBranch, projectBranch, baseBranch, items, relProjectPath, verbose, cfg, instructions)
