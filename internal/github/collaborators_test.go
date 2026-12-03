@@ -68,3 +68,56 @@ func TestMockListCollaborators_DefaultNil(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Nil(t, logins)
 }
+
+func TestGHListCollaborators_RejectsUnsafeRepositoryCoordinate(t *testing.T) {
+	tests := []struct {
+		name  string
+		owner string
+		repo  string
+	}{
+		{name: "empty owner", owner: "", repo: "repo"},
+		{name: "empty repo", owner: "owner", repo: ""},
+		{name: "path traversal in owner", owner: "../orgs/other", repo: "repo"},
+		{name: "absolute URL in owner", owner: "https://example.com", repo: "repo"},
+		{name: "slash in repo", owner: "owner", repo: "repo/extra"},
+		{name: "query string in owner", owner: "owner?per_page=1", repo: "repo"},
+		{name: "fragment in repo", owner: "owner", repo: "repo#fragment"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gh := NewGH(nil)
+			_, err := gh.ListCollaborators(context.Background(), tt.owner, tt.repo)
+			assert.Error(t, err)
+		})
+	}
+}
+
+func TestValidGitHubName(t *testing.T) {
+	tests := []struct {
+		name  string
+		value string
+		valid bool
+	}{
+		{name: "owner", value: "zon", valid: true},
+		{name: "hyphen", value: "ralph-go", valid: true},
+		{name: "underscore", value: "ralph_go", valid: true},
+		{name: "dot", value: "repo.name", valid: true},
+		{name: "leading dot", value: ".github", valid: true},
+		{name: "empty", value: "", valid: false},
+		{name: "parent directory", value: "..", valid: false},
+		{name: "embedded parent directory", value: "repo..name", valid: false},
+		{name: "slash", value: "owner/repo", valid: false},
+		{name: "backslash", value: `owner\repo`, valid: false},
+		{name: "query string", value: "repo?per_page=1", valid: false},
+		{name: "fragment", value: "repo#fragment", valid: false},
+		{name: "scheme", value: "https://example.com", valid: false},
+		{name: "whitespace", value: "repo name", valid: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.valid, validGitHubName(tt.value))
+		})
+	}
+}
