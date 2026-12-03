@@ -66,6 +66,18 @@ func TestCleanup(t *testing.T) {
 		assert.NotPanics(t, func() { m.Cleanup() })
 	})
 
+	t.Run("panic in a callback does not stop the others", func(t *testing.T) {
+		m := NewManager(nil)
+
+		var callOrder []string
+		m.RegisterCleanup(func() { callOrder = append(callOrder, "first") })
+		m.RegisterCleanup(func() { panic("boom") })
+		m.RegisterCleanup(func() { callOrder = append(callOrder, "last") })
+
+		assert.NotPanics(t, func() { m.Cleanup() })
+		assert.Equal(t, []string{"last", "first"}, callOrder)
+	})
+
 	t.Run("callbacks run without the lock held", func(t *testing.T) {
 		tests := []struct {
 			name    string
@@ -152,6 +164,27 @@ func TestHandleSignalNilOutput(t *testing.T) {
 	sigChan <- syscall.SIGTERM
 
 	assert.Eventually(t, func() bool { return cleanupCalled }, time.Second, 10*time.Millisecond)
+}
+
+func TestHandleSignalExitsAfterCleanupPanic(t *testing.T) {
+	m := NewManager(output.NewClient(os.Stdout, os.Stderr, false))
+	m.stopFn = func(chan<- os.Signal) {}
+
+	exited := make(chan struct{})
+	m.exitFn = func(int) { close(exited) }
+
+	m.RegisterCleanup(func() {})
+	m.RegisterCleanup(func() { panic("boom") })
+
+	sigChan := make(chan os.Signal, 1)
+	go m.handleSignal(sigChan)
+	sigChan <- syscall.SIGTERM
+
+	select {
+	case <-exited:
+	case <-time.After(time.Second):
+		t.Fatal("signal handler did not exit after a cleanup panic")
+	}
 }
 
 func TestHandleSignalStopsNotifications(t *testing.T) {

@@ -42,8 +42,19 @@ func (m *Manager) Cleanup() {
 	m.mu.Unlock()
 
 	for i := len(fns) - 1; i >= 0; i-- {
-		fns[i]()
+		m.runCleanup(fns[i])
 	}
+}
+
+// runCleanup runs one cleanup callback and recovers from a panic so a faulty
+// callback cannot strand the remaining ones during best-effort teardown.
+func (m *Manager) runCleanup(fn func()) {
+	defer func() {
+		if r := recover(); r != nil {
+			m.out.Errorf("Cleanup failed: %v", r)
+		}
+	}()
+	fn()
 }
 
 func (m *Manager) SetupSignalHandlers() {

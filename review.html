@@ -3638,12 +3638,12 @@ nav.breadcrumb a:focus-visible {
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="c25b9b4e-902b-4200-a3d9-993e8927265b#4" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="c25b9b4e-902b-4200-a3d9-993e8927265b#4" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L54-L55</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">A panic inside any cleanup callback propagates out of this signal-handling goroutine, crashing the process without running the remaining registered cleanups and without calling `exitFn`. Since this is best-effort teardown, recover per callback (log the panic, continue with the rest) so one faulty cleanup cannot strand the others.</div>
                 
