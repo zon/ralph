@@ -822,6 +822,16 @@ func TestFindConfigDir(t *testing.T) {
 	otherDir := t.TempDir()
 	_, err = FindConfigDir(otherDir)
 	assert.ErrorIs(t, err, os.ErrNotExist)
+
+	// A stat error other than not-exist must surface instead of being treated
+	// as an absent directory. Using a regular file as a path component causes
+	// ENOTDIR, which is deterministic even when running as root.
+	fileDir := t.TempDir()
+	notADir := filepath.Join(fileDir, "file")
+	require.NoError(t, os.WriteFile(notADir, []byte("x"), 0644))
+	_, err = FindConfigDir(notADir)
+	require.Error(t, err)
+	assert.False(t, os.IsNotExist(err), "non-not-exist stat errors must be surfaced")
 }
 
 func TestValidateReviewConfig(t *testing.T) {

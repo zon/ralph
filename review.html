@@ -6654,12 +6654,12 @@ The same gap applies to `RunRemoteFromClone` when neither branch nor prefix is s
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="27efe797-d0d2-498c-8b29-5e0a57216905#2" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="27efe797-d0d2-498c-8b29-5e0a57216905#2" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L580-L583</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">Every `os.Stat` error is swallowed, not just `os.ErrNotExist`. A `.ralph` directory that exists but cannot be stat&#39;ed (permission denied on the directory or a parent, I/O error) is treated as absent, so the search silently continues upward and can load a *different* project&#39;s config (or fall back to defaults) instead of surfacing the failure. Distinguish not-exist from other errors and return the latter.</div>
                 
