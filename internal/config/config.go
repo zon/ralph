@@ -601,8 +601,12 @@ func FindConfigDir(startDir string) (string, error) {
 	curr := startDir
 	for {
 		configDir := filepath.Join(curr, ".ralph")
-		if info, err := os.Stat(configDir); err == nil && info.IsDir() {
+		info, err := os.Stat(configDir)
+		if err == nil && info.IsDir() {
 			return configDir, nil
+		}
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return "", fmt.Errorf("failed to stat config directory %s: %w", configDir, err)
 		}
 
 		parent := filepath.Dir(curr)
