@@ -15104,12 +15104,12 @@ jobs:
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="e83f452c-2722-4de3-a406-799a694d2096#0" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="e83f452c-2722-4de3-a406-799a694d2096#0" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L34-L35</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">`picked-requirement.yaml` is not produced anywhere in this repo (no code or docs reference it), while the item picker actually writes `picked-item.txt` at the repo root (`internal/cmd/agent_client.go` `readPickedItem`, docs/design/ai.md). That file is only removed after a successful pick, so a failed/crashed run leaves it in the working tree where `git add -A` would commit it. The patterns are also unanchored, so a nested `report.md` (e.g. in docs) would be silently ignored too. Use anchored patterns and ignore the real artifact.</div>
                 

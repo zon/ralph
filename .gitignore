@@ -31,8 +31,8 @@ go.work
 .DS_Store
 Thumbs.db
 
-report.md
-picked-requirement.yaml
+/report.md
+/picked-item.txt
 *.log
 
 # Secrets
