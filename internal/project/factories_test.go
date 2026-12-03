@@ -72,6 +72,30 @@ func TestThatReportsComplete(t *testing.T) {
 	assert.Equal(t, []int{1, 3}, []int{incomplete[0].Index, incomplete[1].Index})
 }
 
+func TestThatReportsCompleteOutOfRange(t *testing.T) {
+	tests := []struct {
+		name  string
+		index int
+	}{
+		{name: "negative index", index: -1},
+		{name: "index past the end", index: 3},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client := ThatReportsComplete(tt.index)
+			proj := WithItems(3)
+
+			_, err := client.Complete(proj, "main")
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), "mock complete index")
+
+			_, err = client.Incomplete(proj, "main")
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), "mock complete index")
+		})
+	}
+}
+
 func TestThatReportsCompleteWithNoIndices(t *testing.T) {
 	client := ThatReportsComplete()
 	proj := WithItems(3)
