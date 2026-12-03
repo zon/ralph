@@ -6697,12 +6697,12 @@ The same gap applies to `RunRemoteFromClone` when neither branch nor prefix is s
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="27efe797-d0d2-498c-8b29-5e0a57216905#3" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="27efe797-d0d2-498c-8b29-5e0a57216905#3" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L642-L647</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">All read errors are discarded, not just &#34;file does not exist&#34;. An existing but unreadable `instructions.md` (permissions, I/O error, or a directory at that path) is silently ignored and the run proceeds with default prompt steps, so a misconfiguration is invisible. Only `os.IsNotExist` should be treated as &#34;no instructions&#34;; other errors should be propagated to `LoadConfig` and returned to the user.</div>
                 

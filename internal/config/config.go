@@ -660,14 +660,18 @@ func hasCleanupKey(data []byte) bool {
 
 // loadInstructions loads the instruction file from the config directory.
 // Development instructions are left empty when .ralph/instructions.md is
-// absent, so the prompt supplies its own default steps.
-func loadInstructions(configDir string) string {
+// absent, so the prompt supplies its own default steps. Any other read error
+// is returned so an existing but unreadable file is not silently ignored.
+func loadInstructions(configDir string) (string, error) {
 	instructionsPath := filepath.Join(configDir, "instructions.md")
-	var instructions string
-	if instructionsData, err := os.ReadFile(instructionsPath); err == nil {
-		instructions = string(instructionsData)
+	instructionsData, err := os.ReadFile(instructionsPath)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return "", nil
+		}
+		return "", fmt.Errorf("failed to read instructions file: %w", err)
 	}
-	return instructions
+	return string(instructionsData), nil
 }
 
 // LoadConfig searches upwards for a .ralph directory and loads config.yaml from
@@ -686,7 +690,10 @@ func LoadConfig() (*RalphConfig, error) {
 		if err != nil {
 			return nil, err
 		}
-		config.Instructions = loadInstructions(configDir)
+		config.Instructions, err = loadInstructions(configDir)
+		if err != nil {
+			return nil, err
+		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return nil, fmt.Errorf("failed to find .ralph directory: %w", err)
 	}
