@@ -71,6 +71,15 @@ func (h *workflowCommandHelper) withWorkspace(wc WorkspaceSetupClient) workflowC
 	}
 }
 
+func (h *workflowCommandHelper) withExec(ec ExecClient) workflowCommandOption {
+	return func(cmd *WorkflowCommandCmd) {
+		cmd.exec = ec
+		if m, ok := ec.(*mockExecClient); ok {
+			mockExec = m
+		}
+	}
+}
+
 type workspaceHelper struct{}
 
 var workspace = &workspaceHelper{}
@@ -95,6 +104,12 @@ func (h *execHelper) runCalled() bool {
 
 func (h *execHelper) ranShell() bool {
 	return mockExec != nil && mockExec.runShell
+}
+
+func (h *execHelper) thatFailsRun() *mockExecClient {
+	return &mockExecClient{
+		runFunc: func([]string, bool) error { return errMock },
+	}
 }
 
 type flagsHelper struct{}
@@ -171,6 +186,21 @@ func (h *commandHelper) withMocks(opts ...commandOption) *CommandCmd {
 		opt(cmd)
 	}
 	return cmd
+}
+
+func (h *commandHelper) withWorkflow(wc WorkflowClient) commandOption {
+	return func(cmd *CommandCmd) {
+		cmd.workflow = wc
+		if m, ok := wc.(*mockWorkflowClient); ok {
+			mockWorkflowCli = m
+		}
+	}
+}
+
+func (h *workflowHelper) thatFailsStreamLogs() *mockWorkflowClient {
+	return &mockWorkflowClient{
+		streamLogsFunc: func(string) error { return errMock },
+	}
 }
 
 type workflowHelper struct{}

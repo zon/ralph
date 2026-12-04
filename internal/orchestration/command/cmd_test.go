@@ -38,6 +38,14 @@ func TestWorkflowCommandRunShellPassesCommandThroughShellMode(t *testing.T) {
 	require.True(t, exec.ranShell(), "shell mode reaches the executor")
 }
 
+func TestWorkflowCommandRunReturnsExecutorFailure(t *testing.T) {
+	cmd := workflowCommand.withMocks(
+		workflowCommand.withExec(exec.thatFailsRun()),
+	)
+	err := cmd.Run(flags.withShell("exit 7"))
+	require.ErrorIs(t, err, errMock, "a non-zero command exit fails the workflow command")
+}
+
 func TestWorkflowCommandRunRejectsInvalidShellCommand(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -117,4 +125,13 @@ func TestCommandRunNoFollowSkipsLogStreaming(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, workflow.submitCalled())
 	require.False(t, workflow.streamLogsCalled())
+}
+
+func TestCommandRunReturnsFollowedFailure(t *testing.T) {
+	cmd := command.withMocks(
+		command.withWorkflow(workflow.thatFailsStreamLogs()),
+	)
+	err := cmd.Run(cmdFlags.withShell("exit 7"))
+	require.ErrorIs(t, err, errMock, "a failed followed workflow fails ralph command")
+	require.True(t, workflow.streamLogsCalled())
 }

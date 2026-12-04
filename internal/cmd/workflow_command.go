@@ -55,7 +55,10 @@ func newOrchestrationWorkflowCommandCmd(ctx *execcontext.Context) *orchestration
 // workflowCommandExecClient implements orchestration/command.ExecClient
 // ---------------------------------------------------------------------------
 
-type workflowCommandExecClient struct{}
+type workflowCommandExecClient struct {
+	command func(name string, arg ...string) *exec.Cmd
+	run     func(*exec.Cmd) error
+}
 
 func (c *workflowCommandExecClient) Run(command []string, shell bool) error {
 	if len(command) == 0 {
@@ -63,14 +66,28 @@ func (c *workflowCommandExecClient) Run(command []string, shell bool) error {
 	}
 	var cmd *exec.Cmd
 	if shell {
-		cmd = exec.Command("sh", "-c", command[0])
+		cmd = c.newCommand("sh", "-c", command[0])
 	} else {
-		cmd = exec.Command(command[0], command[1:]...)
+		cmd = c.newCommand(command[0], command[1:]...)
 	}
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
-	if err := cmd.Run(); err != nil {
+	if err := c.runCommand(cmd); err != nil {
 		return fmt.Errorf("command failed: %w", err)
 	}
 	return nil
+}
+
+func (c *workflowCommandExecClient) newCommand(name string, arg ...string) *exec.Cmd {
+	if c.command != nil {
+		return c.command(name, arg...)
+	}
+	return exec.Command(name, arg...)
+}
+
+func (c *workflowCommandExecClient) runCommand(cmd *exec.Cmd) error {
+	if c.run != nil {
+		return c.run(cmd)
+	}
+	return cmd.Run()
 }
