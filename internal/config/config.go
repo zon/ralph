@@ -461,10 +461,18 @@ func ValidateReviewConfig(r *ReviewConfig) error {
 	return nil
 }
 
-// validateLoopConfigs rejects loop entries whose max is set but not a positive
-// integer, naming the offending loop's slug.
+// validateLoopConfigs rejects loop entries with an empty or duplicate slug, and
+// entries whose max is set but not a positive integer.
 func validateLoopConfigs(loops []LoopConfig) error {
+	seen := make(map[string]struct{}, len(loops))
 	for _, loop := range loops {
+		if loop.Slug == "" {
+			return fmt.Errorf("loop slug must not be empty")
+		}
+		if _, ok := seen[loop.Slug]; ok {
+			return fmt.Errorf("loop slug %q is duplicated", loop.Slug)
+		}
+		seen[loop.Slug] = struct{}{}
 		if loop.Max != nil && *loop.Max <= 0 {
 			return fmt.Errorf("loop %q max must be a positive integer", loop.Slug)
 		}
