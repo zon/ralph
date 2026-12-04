@@ -535,6 +535,28 @@ func TestValidateWorkflowResources(t *testing.T) {
 			wantErr: `invalid memory request "1foo"`,
 		},
 		{
+			name: "negative memory request",
+			resources: WorkflowResources{
+				Requests: ResourceList{Memory: "-1Gi"},
+			},
+			wantErr: `invalid memory request "-1Gi"`,
+		},
+		{
+			name: "negative memory request with positive limit",
+			resources: WorkflowResources{
+				Requests: ResourceList{Memory: "-1Gi"},
+				Limits:   ResourceList{Memory: "1Gi"},
+			},
+			wantErr: `invalid memory request "-1Gi"`,
+		},
+		{
+			name: "overflowing memory request",
+			resources: WorkflowResources{
+				Requests: ResourceList{Memory: "1e400"},
+			},
+			wantErr: `invalid memory request "1e400"`,
+		},
+		{
 			name: "uppercase K suffix is rejected",
 			resources: WorkflowResources{
 				Requests: ResourceList{Memory: "1K"},
@@ -573,7 +595,9 @@ func TestParseResourceQuantity(t *testing.T) {
 		{value: "2Ki", want: 2048},
 		{value: "1e3", want: 1000},
 		{value: "1e-3", want: 0.001},
-		{value: "-1Gi", want: -1073741824},
+		{value: "-1Gi", wantErr: true},
+		{value: "+1Gi", wantErr: true},
+		{value: "1e400", wantErr: true},
 		{value: "banana", wantErr: true},
 		{value: "1foo", wantErr: true},
 		{value: "1e", wantErr: true},

@@ -6621,12 +6621,12 @@ The same gap applies to `RunRemoteFromClone` when neither branch nor prefix is s
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="27efe797-d0d2-498c-8b29-5e0a57216905#1" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="27efe797-d0d2-498c-8b29-5e0a57216905#1" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L219</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">The pattern accepts a leading sign, so negative requirements such as `memory: -1Gi` pass `ValidateWorkflowResources` (and can even satisfy the &#34;limit &gt;= request&#34; check, e.g. request `-1Gi` / limit `1Gi`), yet Kubernetes rejects negative resource requirements (&#34;must be greater than or equal to 0&#34;). Additionally, an unbounded exponent combined with float64 arithmetic can produce `&#43;Inf` (e.g. `1e400`), which silently defeats the limit-below-request comparison and loses precision for large quantities. Reject the sign (or add an explicit `value &lt; 0` check) and reject non-finite results in `parseResourceQuantity`.</div>
                 
