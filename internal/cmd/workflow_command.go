@@ -16,7 +16,8 @@ type WorkflowCommandCmd struct {
 	BotName     string   `help:"Git user name for commits" default:"ralph-zon[bot]"`
 	BotEmail    string   `help:"Git user email for commits" default:"ralph-zon[bot]@users.noreply.github.com"`
 	Verbose     bool     `help:"Enable verbose logging" default:"false"`
-	Command     []string `arg:"" name:"command" help:"Command to run" required:""`
+	Command     []string `arg:"" name:"command" help:"Command tokens to run directly, or one shell command string with --shell" required:""`
+	Shell       bool     `help:"Run the command through a shell instead of executing tokens directly" short:"s" default:"false"`
 }
 
 func (w *WorkflowCommandCmd) Run() error {
@@ -38,6 +39,7 @@ func (w *WorkflowCommandCmd) Run() error {
 		BotName:     w.BotName,
 		BotEmail:    w.BotEmail,
 		Command:     w.Command,
+		Shell:       w.Shell,
 	}
 	return cmd.Run(flags)
 }
@@ -55,11 +57,16 @@ func newOrchestrationWorkflowCommandCmd(ctx *execcontext.Context) *orchestration
 
 type workflowCommandExecClient struct{}
 
-func (c *workflowCommandExecClient) Run(tokens []string) error {
-	if len(tokens) == 0 {
+func (c *workflowCommandExecClient) Run(command []string, shell bool) error {
+	if len(command) == 0 {
 		return fmt.Errorf("command cannot be empty")
 	}
-	cmd := exec.Command(tokens[0], tokens[1:]...)
+	var cmd *exec.Cmd
+	if shell {
+		cmd = exec.Command("sh", "-c", command[0])
+	} else {
+		cmd = exec.Command(command[0], command[1:]...)
+	}
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {

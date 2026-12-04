@@ -49,7 +49,7 @@ func TestCommandWorkflowClientKubeTargetingOverride(t *testing.T) {
 
 	adapter := &commandWorkflowClient{ctx: ctx, argoClient: argoClient, currentBranch: func() (string, error) { return "main", nil }, branchSynced: func(branch string) error { return nil }}
 
-	workflowName, err := adapter.Submit([]string{"echo", "hello"})
+	workflowName, err := adapter.Submit([]string{"echo", "hello"}, false)
 	require.NoError(t, err, "Submit failed")
 	require.Equal(t, "test-workflow", workflowName)
 
@@ -96,7 +96,7 @@ func TestCommandWorkflowClientKubeTargetingFallsBackToConfig(t *testing.T) {
 
 	adapter := &commandWorkflowClient{ctx: ctx, argoClient: argoClient, currentBranch: func() (string, error) { return "main", nil }, branchSynced: func(branch string) error { return nil }}
 
-	workflowName, err := adapter.Submit([]string{"echo", "hello"})
+	workflowName, err := adapter.Submit([]string{"echo", "hello"}, false)
 	require.NoError(t, err, "Submit failed")
 
 	assert.Equal(t, "config-context", submitCtx.Name, "the submission falls back to the config context")

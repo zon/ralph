@@ -34,6 +34,7 @@ type Context struct {
 	kubeContext       string   // Kubernetes context override; overrides workflow.context from .ralph/config.yaml
 	kubeNamespace     string   // Kubernetes namespace override; overrides workflow.namespace from .ralph/config.yaml
 	command           []string // Command tokens for the command subcommand
+	shell             bool     // Whether the command is one shell command string
 }
 
 // NewContext creates a new Context with a background standard context.
@@ -213,6 +214,14 @@ func (c *Context) SetCommand(command []string) {
 
 func (c *Context) Command() []string {
 	return c.command
+}
+
+func (c *Context) SetShell(shell bool) {
+	c.shell = shell
+}
+
+func (c *Context) Shell() bool {
+	return c.shell
 }
 
 func NewContextFromEnv() *Context {

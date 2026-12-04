@@ -24,16 +24,18 @@ func (m *mockWorkspaceSetupClient) Setup(flags wksp.WorkspaceFlags) error {
 }
 
 type mockExecClient struct {
-	runFunc   func([]string) error
+	runFunc   func([]string, bool) error
 	runCalled bool
 	runTokens []string
+	runShell  bool
 }
 
-func (m *mockExecClient) Run(tokens []string) error {
+func (m *mockExecClient) Run(command []string, shell bool) error {
 	m.runCalled = true
-	m.runTokens = tokens
+	m.runTokens = command
+	m.runShell = shell
 	if m.runFunc != nil {
-		return m.runFunc(tokens)
+		return m.runFunc(command, shell)
 	}
 	return nil
 }
@@ -91,6 +93,10 @@ func (h *execHelper) runCalled() bool {
 	return mockExec != nil && mockExec.runCalled
 }
 
+func (h *execHelper) ranShell() bool {
+	return mockExec != nil && mockExec.runShell
+}
+
 type flagsHelper struct{}
 
 var flags = &flagsHelper{}
@@ -114,18 +120,27 @@ func (h *flagsHelper) any() WorkflowCommandFlags {
 	}
 }
 
+func (h *flagsHelper) withShell(command ...string) WorkflowCommandFlags {
+	flags := h.any()
+	flags.Command = command
+	flags.Shell = true
+	return flags
+}
+
 type mockWorkflowClient struct {
-	submitFunc             func([]string) (string, error)
+	submitFunc             func([]string, bool) (string, error)
 	submitCalled           bool
+	submitShell            bool
 	streamLogsFunc         func(string) error
 	streamLogsCalled       bool
 	streamLogsWorkflowName string
 }
 
-func (m *mockWorkflowClient) Submit(command []string) (string, error) {
+func (m *mockWorkflowClient) Submit(command []string, shell bool) (string, error) {
 	m.submitCalled = true
+	m.submitShell = shell
 	if m.submitFunc != nil {
-		return m.submitFunc(command)
+		return m.submitFunc(command, shell)
 	}
 	return "test-workflow", nil
 }
@@ -170,6 +185,10 @@ func (h *workflowHelper) streamLogsCalled() bool {
 	return mockWorkflowCli != nil && mockWorkflowCli.streamLogsCalled
 }
 
+func (h *workflowHelper) submittedShell() bool {
+	return mockWorkflowCli != nil && mockWorkflowCli.submitShell
+}
+
 type cmdFlagsHelper struct{}
 
 var cmdFlags = &cmdFlagsHelper{}
@@ -188,5 +207,12 @@ func (h *cmdFlagsHelper) withNoFollow() CommandFlags {
 	return CommandFlags{
 		Command:  []string{"echo", "hello"},
 		NoFollow: true,
+	}
+}
+
+func (h *cmdFlagsHelper) withShell(command ...string) CommandFlags {
+	return CommandFlags{
+		Command: command,
+		Shell:   true,
 	}
 }

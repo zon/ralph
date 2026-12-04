@@ -22,6 +22,7 @@ func TestCommandCmdParsing(t *testing.T) {
 		name          string
 		args          []string
 		wantCommand   []string
+		wantShell     bool
 		wantNoFollow  bool
 		wantVerbose   bool
 		wantContext   string
@@ -31,6 +32,24 @@ func TestCommandCmdParsing(t *testing.T) {
 			name:        "command tokens parse",
 			args:        []string{"command", "echo", "hello"},
 			wantCommand: []string{"echo", "hello"},
+		},
+		{
+			name:        "shell command string parses with --shell",
+			args:        []string{"command", "--shell", "--", "echo hello | tr a-z A-Z && echo done"},
+			wantCommand: []string{"echo hello | tr a-z A-Z && echo done"},
+			wantShell:   true,
+		},
+		{
+			name:        "shell command string parses with -s",
+			args:        []string{"command", "-s", "--", "echo $HOME > out.txt"},
+			wantCommand: []string{"echo $HOME > out.txt"},
+			wantShell:   true,
+		},
+		{
+			name:        "token interface remains the default",
+			args:        []string{"command", "echo", "hello world"},
+			wantCommand: []string{"echo", "hello world"},
+			wantShell:   false,
 		},
 		{
 			name:          "default values are empty when not provided",
@@ -93,10 +112,56 @@ func TestCommandCmdParsing(t *testing.T) {
 			_, err = parser.Parse(tt.args)
 			require.NoError(t, err)
 			assert.Equal(t, tt.wantCommand, cmd.Command.Command)
+			assert.Equal(t, tt.wantShell, cmd.Command.Shell)
 			assert.Equal(t, tt.wantNoFollow, cmd.Command.NoFollow)
 			assert.Equal(t, tt.wantVerbose, cmd.Command.Verbose)
 			assert.Equal(t, tt.wantContext, cmd.Command.Context)
 			assert.Equal(t, tt.wantNamespace, cmd.Command.Namespace)
+		})
+	}
+}
+
+// TestWorkflowCommandCmdParsing covers the container command surface. It keeps
+// direct token execution by default and parses --shell and its -s alias.
+func TestWorkflowCommandCmdParsing(t *testing.T) {
+	tests := []struct {
+		name        string
+		args        []string
+		wantCommand []string
+		wantShell   bool
+	}{
+		{
+			name:        "tokens parse by default",
+			args:        []string{"workflow", "command", "--repo", "owner/repo", "echo", "hello"},
+			wantCommand: []string{"echo", "hello"},
+		},
+		{
+			name:        "--shell parses one command string",
+			args:        []string{"workflow", "command", "--repo", "owner/repo", "--shell", "--", "echo hello && echo world"},
+			wantCommand: []string{"echo hello && echo world"},
+			wantShell:   true,
+		},
+		{
+			name:        "-s parses one command string",
+			args:        []string{"workflow", "command", "--repo", "owner/repo", "-s", "--", "echo $HOME > out.txt"},
+			wantCommand: []string{"echo $HOME > out.txt"},
+			wantShell:   true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cmd := &Cmd{}
+			parser, err := kong.New(cmd,
+				kong.Name("ralph"),
+				kong.Exit(func(int) {}),
+			)
+			require.NoError(t, err)
+
+			_, err = parser.Parse(tt.args)
+			require.NoError(t, err)
+			assert.Equal(t, tt.wantCommand, cmd.Workflow.Command.Command)
+			assert.Equal(t, tt.wantShell, cmd.Workflow.Command.Shell)
 		})
 	}
 }
@@ -110,20 +175,24 @@ func TestCommandCmdNewExecutionContextWiresKubeTargeting(t *testing.T) {
 		command       CommandCmd
 		wantContext   string
 		wantNamespace string
+		wantShell     bool
 	}{
 		{
 			name: "flags flow into the context",
 			command: CommandCmd{
 				Context:   "prod-cluster",
 				Namespace: "argo",
+				Shell:     true,
 			},
 			wantContext:   "prod-cluster",
 			wantNamespace: "argo",
+			wantShell:     true,
 		},
 		{
 			name:          "unset flags leave the context empty for config fallback",
 			wantContext:   "",
 			wantNamespace: "",
+			wantShell:     false,
 		},
 	}
 
@@ -133,6 +202,7 @@ func TestCommandCmdNewExecutionContextWiresKubeTargeting(t *testing.T) {
 			assert.Equal(t, tt.wantContext, ctx.KubeContext(), "the kube context override is applied to the context")
 			assert.Equal(t, tt.wantNamespace, ctx.KubeNamespace(), "the kube namespace override is applied to the context")
 			assert.Equal(t, tt.command.Command, ctx.Command(), "the command tokens are applied to the context")
+			assert.Equal(t, tt.wantShell, ctx.Shell(), "the shell mode is applied to the context")
 		})
 	}
 }

@@ -13,7 +13,8 @@ import (
 )
 
 type CommandCmd struct {
-	Command   []string `arg:"" name:"command" help:"Command to run" optional:""`
+	Command   []string `arg:"" name:"command" help:"Command tokens to run directly, or one shell command string with --shell" optional:""`
+	Shell     bool     `help:"Run the command through a shell instead of executing tokens directly" short:"s" default:"false"`
 	NoFollow  bool     `help:"Skip following workflow logs" name:"no-follow" default:"false"`
 	Verbose   bool     `help:"Enable verbose logging" default:"false"`
 	Context   string   `help:"The name of the Kubernetes context to use" name:"context" optional:""`
@@ -29,6 +30,7 @@ func (c *CommandCmd) Run() error {
 	cmd := orchestrationCommand.NewCommandCmd(client)
 	flags := orchestrationCommand.CommandFlags{
 		Command:  c.Command,
+		Shell:    c.Shell,
 		NoFollow: c.NoFollow,
 	}
 	return cmd.Run(flags)
@@ -37,6 +39,7 @@ func (c *CommandCmd) Run() error {
 func (c *CommandCmd) newExecutionContext() *execcontext.Context {
 	ctx := createExecutionContext()
 	ctx.SetCommand(c.Command)
+	ctx.SetShell(c.Shell)
 	ctx.SetVerbose(c.Verbose)
 	ctx.SetOutput(output.NewClient(os.Stdout, os.Stderr, c.Verbose))
 	ctx.SetKubeContext(c.Context)
@@ -53,7 +56,10 @@ type commandWorkflowClient struct {
 	branchSynced  func(branch string) error
 }
 
-func (c *commandWorkflowClient) Submit(command []string) (string, error) {
+func (c *commandWorkflowClient) Submit(command []string, shell bool) (string, error) {
+	c.ctx.SetCommand(command)
+	c.ctx.SetShell(shell)
+
 	currentBranch := c.currentBranch
 	if currentBranch == nil {
 		currentBranch = git.GetCurrentBranch
