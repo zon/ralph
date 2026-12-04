@@ -16,8 +16,8 @@ type WorkflowCommandCmd struct {
 	BotName     string   `help:"Git user name for commits" default:"ralph-zon[bot]"`
 	BotEmail    string   `help:"Git user email for commits" default:"ralph-zon[bot]@users.noreply.github.com"`
 	Verbose     bool     `help:"Enable verbose logging" default:"false"`
-	Command     []string `arg:"" name:"command" help:"Command tokens to run directly, or one shell command string with --shell" required:""`
-	Shell       bool     `help:"Run the command through a shell instead of executing tokens directly" short:"s" default:"false"`
+	Command     []string `arg:"" name:"command" help:"Command tokens to run directly by default, or one shell command string with --shell (-s)" required:""`
+	Shell       bool     `help:"Run one shell command string through sh -c instead of executing tokens directly" short:"s" default:"false"`
 }
 
 func (w *WorkflowCommandCmd) Run() error {

@@ -13,8 +13,8 @@ import (
 )
 
 type CommandCmd struct {
-	Command   []string `arg:"" name:"command" help:"Command tokens to run directly, or one shell command string with --shell" optional:""`
-	Shell     bool     `help:"Run the command through a shell instead of executing tokens directly" short:"s" default:"false"`
+	Command   []string `arg:"" name:"command" help:"Command tokens to run directly by default, or one shell command string with --shell (-s)" optional:""`
+	Shell     bool     `help:"Run one shell command string through sh -c instead of executing tokens directly" short:"s" default:"false"`
 	NoFollow  bool     `help:"Skip following workflow logs" name:"no-follow" default:"false"`
 	Verbose   bool     `help:"Enable verbose logging" default:"false"`
 	Context   string   `help:"The name of the Kubernetes context to use" name:"context" optional:""`

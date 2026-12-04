@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/alecthomas/kong"
@@ -317,4 +318,28 @@ func TestCommandCmdHelpText(t *testing.T) {
 	assert.Contains(t, output, "--context")
 	assert.Contains(t, output, "--namespace")
 	assert.Contains(t, output, "-n")
+}
+
+// TestCommandShellHelpText asserts both command entrypoints describe direct
+// token execution as the default, the --shell mode, and its -s alias. Help
+// wraps long descriptions, so compare the text with its line breaks collapsed.
+func TestCommandShellHelpText(t *testing.T) {
+	tests := []struct {
+		name string
+		args []string
+	}{
+		{name: "command", args: []string{"command", "--help"}},
+		{name: "workflow command", args: []string{"workflow", "command", "--help"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			output := captureHelpOutput(&Cmd{}, tt.args)
+			help := strings.Join(strings.Fields(output), " ")
+
+			assert.Contains(t, help, "Command tokens to run directly by default, or one shell command string with --shell (-s)")
+			assert.Contains(t, help, "-s, --shell")
+			assert.Contains(t, help, "Run one shell command string through sh -c instead of executing tokens directly")
+		})
+	}
 }
