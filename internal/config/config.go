@@ -212,14 +212,16 @@ var resourceQuantitySuffixes = map[string]float64{
 	"Ei": 1024 * 1024 * 1024 * 1024 * 1024 * 1024,
 }
 
-// resourceQuantityRE matches a Kubernetes resource quantity: an optional sign,
-// a number, an optional decimal exponent, and an optional suffix. The groups
-// capture the number, exponent, and suffix separately.
-var resourceQuantityRE = regexp.MustCompile(`^([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))((?:[eE][+-]?[0-9]+)?)((?:Ei|Ki|Mi|Gi|Ti|Pi|n|u|m|k|M|G|T|P|E)?)$`)
+// resourceQuantityRE matches a non-negative Kubernetes resource quantity: a
+// number, an optional decimal exponent, and an optional suffix. The groups
+// capture the number, exponent, and suffix separately. A sign is rejected
+// because Kubernetes does not accept negative resource requirements.
+var resourceQuantityRE = regexp.MustCompile(`^((?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))((?:[eE][+-]?[0-9]+)?)((?:Ei|Ki|Mi|Gi|Ti|Pi|n|u|m|k|M|G|T|P|E)?)$`)
 
 // parseResourceQuantity parses a Kubernetes resource quantity and returns its
-// value in the base unit. It rejects unknown suffixes, malformed numbers, and
-// quantities that combine an exponent with a suffix.
+// value in the base unit. It rejects unknown suffixes, malformed numbers,
+// quantities that combine an exponent with a suffix, and results that overflow
+// to infinity.
 func parseResourceQuantity(q string) (float64, error) {
 	match := resourceQuantityRE.FindStringSubmatch(q)
 	if match == nil {
@@ -239,18 +241,27 @@ func parseResourceQuantity(q string) (float64, error) {
 		if err != nil {
 			return 0, fmt.Errorf("invalid quantity %q", q)
 		}
-		return value * math.Pow10(exp), nil
+		return finiteQuantity(q, value*math.Pow10(exp))
 	}
 
 	if match[3] == "" {
-		return value, nil
+		return finiteQuantity(q, value)
 	}
 
 	multiplier, ok := resourceQuantitySuffixes[match[3]]
 	if !ok {
 		return 0, fmt.Errorf("invalid quantity %q", q)
 	}
-	return value * multiplier, nil
+	return finiteQuantity(q, value*multiplier)
+}
+
+// finiteQuantity rejects quantities whose parsed value is not finite, so an
+// overflowing exponent or suffix cannot defeat a later comparison.
+func finiteQuantity(q string, value float64) (float64, error) {
+	if math.IsInf(value, 0) || math.IsNaN(value) {
+		return 0, fmt.Errorf("invalid quantity %q", q)
+	}
+	return value, nil
 }
 
 // WorkflowConfig represents Argo Workflow configuration options
