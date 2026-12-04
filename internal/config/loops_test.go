@@ -141,6 +141,44 @@ func TestLoadConfig_PositiveLoopMaxAccepted(t *testing.T) {
 	assert.Equal(t, 1, *cfg.Loops[0].Max)
 }
 
+func TestLoadConfig_RejectsInvalidLoopSlugs(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+		wantErr string
+	}{
+		{
+			name: "empty slug rejected",
+			content: `loops:
+  - slug: ""
+    steps:
+      - run gofmt
+`,
+			wantErr: "loop slug must not be empty",
+		},
+		{
+			name: "duplicate slug rejected",
+			content: `loops:
+  - slug: fmt
+    steps:
+      - run gofmt
+  - slug: fmt
+    steps:
+      - run go vet
+`,
+			wantErr: `loop slug "fmt" is duplicated`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := loadConfigErrorWithContent(t, tt.content)
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), tt.wantErr)
+		})
+	}
+}
+
 func TestLoopSteps_MatchingSlugReturnsSteps(t *testing.T) {
 	cfg := loadConfigWithContent(t, `loops:
   - slug: fmt

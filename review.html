@@ -6730,12 +6730,12 @@ The same gap applies to `RunRemoteFromClone` when neither branch nor prefix is s
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="27efe797-d0d2-498c-8b29-5e0a57216905#4" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="27efe797-d0d2-498c-8b29-5e0a57216905#4" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L455-L462</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">Only `max` is validated. `LoopSteps`/`LoopMax` resolve a slug by returning the first match and `LoopSteps` errors only when no entry matches, so duplicate slugs silently shadow each other and an empty slug can never be addressed by name, both making loop selection ambiguous. Validate that `slug` is non-empty and unique (and optionally that `steps` is non-empty) here, where the whole list is available.</div>
                 
