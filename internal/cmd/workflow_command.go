@@ -16,7 +16,8 @@ type WorkflowCommandCmd struct {
 	BotName     string   `help:"Git user name for commits" default:"ralph-zon[bot]"`
 	BotEmail    string   `help:"Git user email for commits" default:"ralph-zon[bot]@users.noreply.github.com"`
 	Verbose     bool     `help:"Enable verbose logging" default:"false"`
-	Command     []string `arg:"" name:"command" help:"Command to run" required:""`
+	Command     []string `arg:"" name:"command" help:"Command tokens to run directly by default, or one shell command string with --shell (-s)" required:""`
+	Shell       bool     `help:"Run one shell command string through sh -c instead of executing tokens directly" short:"s" default:"false"`
 }
 
 func (w *WorkflowCommandCmd) Run() error {
@@ -38,6 +39,7 @@ func (w *WorkflowCommandCmd) Run() error {
 		BotName:     w.BotName,
 		BotEmail:    w.BotEmail,
 		Command:     w.Command,
+		Shell:       w.Shell,
 	}
 	return cmd.Run(flags)
 }
@@ -53,17 +55,39 @@ func newOrchestrationWorkflowCommandCmd(ctx *execcontext.Context) *orchestration
 // workflowCommandExecClient implements orchestration/command.ExecClient
 // ---------------------------------------------------------------------------
 
-type workflowCommandExecClient struct{}
+type workflowCommandExecClient struct {
+	command func(name string, arg ...string) *exec.Cmd
+	run     func(*exec.Cmd) error
+}
 
-func (c *workflowCommandExecClient) Run(tokens []string) error {
-	if len(tokens) == 0 {
+func (c *workflowCommandExecClient) Run(command []string, shell bool) error {
+	if len(command) == 0 {
 		return fmt.Errorf("command cannot be empty")
 	}
-	cmd := exec.Command(tokens[0], tokens[1:]...)
+	var cmd *exec.Cmd
+	if shell {
+		cmd = c.newCommand("sh", "-c", command[0])
+	} else {
+		cmd = c.newCommand(command[0], command[1:]...)
+	}
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
-	if err := cmd.Run(); err != nil {
+	if err := c.runCommand(cmd); err != nil {
 		return fmt.Errorf("command failed: %w", err)
 	}
 	return nil
+}
+
+func (c *workflowCommandExecClient) newCommand(name string, arg ...string) *exec.Cmd {
+	if c.command != nil {
+		return c.command(name, arg...)
+	}
+	return exec.Command(name, arg...)
+}
+
+func (c *workflowCommandExecClient) runCommand(cmd *exec.Cmd) error {
+	if c.run != nil {
+		return c.run(cmd)
+	}
+	return cmd.Run()
 }

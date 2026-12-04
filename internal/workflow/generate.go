@@ -233,6 +233,7 @@ func GenerateCommandWorkflow(ctx *execcontext.Context, cloneBranch, remoteURL st
 		Repo:           repo,
 		CloneBranch:    cloneBranch,
 		Command:        ctx.Command(),
+		Shell:          ctx.Shell(),
 		Verbose:        ctx.IsVerbose(),
 		DebugBranch:    ctx.DebugBranch(),
 		NoServices:     ctx.NoServices(),

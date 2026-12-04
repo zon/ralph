@@ -29,7 +29,7 @@ Without `--follow`, the command prints the workflow name and an `argo logs` hint
 
 ## Command
 
-`ralph command -- <tokens>` uses the same submission path without an AI iteration or a pull request. It checks branch sync, submits the workflow, streams logs by default, and waits for the workflow to finish. `--no-follow` submits without streaming. See [Workflow Container Design](workflow.md).
+`ralph command -- <tokens>` uses the same submission path without an AI iteration or a pull request. It runs the tokens directly by default. With `--shell` (`-s`), the command is one shell string, so pipes, redirection, variables, globs, and `&&` behave as they do in a terminal. It checks branch sync, submits the workflow, streams logs by default, and waits for the workflow to finish. `--no-follow` submits without streaming. See [Workflow Container Design](workflow.md).
 
 ## Prompt
 

@@ -4,7 +4,7 @@
 
 - [argo](ralph/argo.md) - Convenience CLI commands for inspecting and managing Argo Workflows created by Ralph.
 - [base-branch-sync](ralph/base-branch-sync.md) - Shared behavior that `ralph run`, `ralph loop`, and `ralph prompt` use in every execution mode to merge the base branch before the first iteration or pass and again before opening the pull request.
-- [command](ralph/command.md) - Submit an arbitrary command as an Argo Workflow and stream its logs without AI iteration.
+- [command](ralph/command.md) - Submit an arbitrary command as an Argo Workflow and stream its logs without AI iteration, directly or through a shell with `--shell` (`-s`).
 - [completion](ralph/completion.md) - Read-only commands (`ralph complete` and `ralph incomplete`) that report which project items are complete and which are left, from the branch's commit trailers.
 - [events-delivery](ralph/events-delivery.md) - How a repository event reaches a launcher by the subject path or the bus path, what survives a launcher outage within the bus retention window, and how a bus-only cluster turns routing off.
 - [events-webhook](ralph/events-webhook.md) - How the `ralph-events` intake terminates TLS on its webhook server, issues its certificate, attaches to a Gateway API gateway, and deletes its GitHub hooks when it stops, each off until a release sets it.
@@ -23,7 +23,7 @@
 - [run-worktree](ralph/run-worktree.md) - Runs the development loop in-process in a Git worktree created in a sibling directory, leaving the current checkout untouched (the `worktree` execution mode).
 - [setup](ralph/setup.md) - Confirms that git, the GitHub CLI, and OpenCode are ready to run Ralph, and, when a namespace is targeted via flag or config, confirms kubectl and the Argo CLI are installed and prepares the Kubernetes namespace for remote Argo Workflow execution.
 - [validate](ralph/validate.md) - Checks that a project file parses and that the item query resolves, repairs it via a local agent if not, and rewrites it in canonical format.
-- [workflow-command](ralph/workflow-command.md) - Container entrypoint that clones the current branch and runs supplied command tokens in the Ralph environment.
+- [workflow-command](ralph/workflow-command.md) - Container entrypoint that clones the current branch and runs a supplied command directly or through `sh -c` with `--shell` (`-s`).
 - [workflow-token](ralph/workflow-token.md) - Configure git HTTPS authentication inside Argo Workflow containers from GitHub App credentials or a stored token, preferring the App credentials when both are present.
 - [workflow-run](ralph/workflow-run.md) - Executes the project loop after workspace setup by delegating to run-local, which synchronizes the base branch before the run and before the pull request.
 - [workflow-workspace](ralph/workflow-workspace.md) - Shared container bootstrap for all workflow subcommands: auth, credentials, git setup, clone, and checkout.

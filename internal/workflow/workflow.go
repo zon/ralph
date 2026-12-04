@@ -71,6 +71,9 @@ type Workflow struct {
 	Resources config.WorkflowResources
 	// Command is the command tokens to pass to `ralph workflow command -- <tokens>`.
 	Command []string
+	// Shell runs Command as one shell command string through sh -c instead of
+	// executing the tokens directly.
+	Shell bool
 	// Loop carries the loop invocation the container runs when set. When set,
 	// the container script calls `ralph workflow loop` instead of `ralph workflow run`.
 	Loop *LoopSpec
@@ -189,6 +192,9 @@ func (w *Workflow) buildMainTemplate() map[string]interface{} {
 			"workflow", "command",
 			"--repo", w.Repo.Owner + "/" + w.Repo.Name,
 			"--clone", w.CloneBranch,
+		}
+		if w.Shell {
+			args = append(args, "--shell")
 		}
 		if w.Verbose {
 			args = append(args, "--verbose")
