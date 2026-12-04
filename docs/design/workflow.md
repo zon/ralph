@@ -33,7 +33,7 @@ With `--namespace`, it runs the remote flow from the clone instead and exits wit
 
 ### `ralph workflow command`
 
-Runs the supplied command tokens in the cloned repository. It backs `ralph command`. A missing command fails before any work runs.
+Runs the supplied command in the cloned repository. It runs the tokens directly by default. With `--shell` (`-s`), it runs the one supplied shell command string through `sh -c`, so quoting, pipes, redirection, and chaining stay intact. It backs `ralph command`. A missing or empty command fails before any work runs.
 
 ### `ralph workflow token`
 

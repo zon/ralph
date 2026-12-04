@@ -11,7 +11,7 @@ Ralph is a command line tool that runs projects, loops, and direct prompts with 
 * `ralph complete [project]` - print the completion hashes on this branch
 * `ralph incomplete <project>` - print the project items that are not complete
 * `ralph setup` - confirm the machine, and optionally a namespace, is ready
-* `ralph command -- <cmd>` - run a command in a remote workflow
+* `ralph command [--shell] -- <cmd>` - run a command in a remote workflow, directly by default or through a shell with `--shell` (`-s`)
 * `ralph list` - list Ralph workflows
 * `ralph stop <workflow>` - stop a Ralph workflow
 * `ralph logs [workflow]` - print workflow pod logs
