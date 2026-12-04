@@ -6,6 +6,8 @@ import (
 	"github.com/alecthomas/kong"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	orchestrationCommand "github.com/zon/ralph/internal/orchestration/command"
 )
 
 func TestCommandCmd_MissingCommand(t *testing.T) {
@@ -13,6 +15,29 @@ func TestCommandCmd_MissingCommand(t *testing.T) {
 	err := cmd.Run()
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "command cannot be empty")
+}
+
+// TestCommandCmdShellValidation asserts shell mode rejects anything other than
+// exactly one non-empty command string at the user-facing command, before the
+// workflow submission path runs.
+func TestCommandCmdShellValidation(t *testing.T) {
+	tests := []struct {
+		name    string
+		command []string
+	}{
+		{name: "missing command"},
+		{name: "empty command", command: []string{""}},
+		{name: "blank command", command: []string{"   "}},
+		{name: "multiple arguments", command: []string{"echo", "hello"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cmd := &CommandCmd{Command: tt.command, Shell: true}
+			err := cmd.Run()
+			require.ErrorIs(t, err, orchestrationCommand.ErrInvalidShellCommand)
+		})
+	}
 }
 
 // TestCommandCmdParsing covers the `ralph command` command surface. It checks
