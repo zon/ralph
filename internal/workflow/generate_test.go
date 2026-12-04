@@ -694,6 +694,64 @@ func TestWorkflowRender_CommandField(t *testing.T) {
 	}, args, "Args should invoke `ralph workflow command` with the repo, clone branch, and command tokens after --")
 }
 
+func TestWorkflowRender_CommandFieldShell(t *testing.T) {
+	tests := []struct {
+		name    string
+		command string
+	}{
+		{
+			name:    "pipes variables and chaining",
+			command: "echo hello | tr a-z A-Z && echo $HOME > out.txt",
+		},
+		{
+			name:    "quotes and globs",
+			command: `printf '%s\n' "hello world" | tr a-z A-Z > "$HOME/out.txt" && ls *.go`,
+		},
+		{
+			name:    "newlines and leading whitespace",
+			command: "  echo first\n  echo second  \n",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			wf := &Workflow{
+				ProjectName:   "test-project",
+				Repo:          githubpkg.MakeRepo("owner", "repo"),
+				CloneBranch:   "main",
+				ProjectBranch: "feature-branch",
+				ProjectPath:   "project.yaml",
+				Command:       []string{tt.command},
+				Shell:         true,
+			}
+
+			workflowYAML, err := wf.Render()
+			require.NoError(t, err, "Render failed")
+
+			var wfData map[string]interface{}
+			require.NoError(t, yaml.Unmarshal([]byte(workflowYAML), &wfData), "Failed to parse workflow YAML")
+
+			spec := wfData["spec"].(map[string]interface{})
+			templates := spec["templates"].([]interface{})
+			tmpl := templates[0].(map[string]interface{})
+			container := tmpl["container"].(map[string]interface{})
+
+			command := container["command"].([]interface{})
+			args := container["args"].([]interface{})
+
+			assert.Equal(t, "ralph", command[0], "Command should be 'ralph'")
+			assert.Equal(t, []interface{}{
+				"workflow", "command",
+				"--repo", "owner/repo",
+				"--clone", "main",
+				"--shell",
+				"--",
+				tt.command,
+			}, args, "Args should pass the shell command string unchanged as one argument")
+		})
+	}
+}
+
 func TestWorkflowRender_CommandFieldEmpty(t *testing.T) {
 	wf := &Workflow{
 		ProjectName:   "test-project",
@@ -827,6 +885,7 @@ func TestGenerateCommandWorkflow(t *testing.T) {
 	assert.Equal(t, "command", wf.ProjectName)
 	assert.Equal(t, "main", wf.CloneBranch)
 	assert.Equal(t, []string{"echo", "hello"}, wf.Command)
+	assert.False(t, wf.Shell, "direct token execution is the default")
 	assert.True(t, wf.Verbose)
 	assert.True(t, wf.NoServices)
 	assert.Equal(t, "testowner", wf.Repo.Owner)
@@ -883,6 +942,34 @@ func TestGenerateWorkflow_InstructionsReadError(t *testing.T) {
 	_, err := GenerateWorkflow(&execcontext.Context{}, "test-project", "main", "test-project", "main", "", false, "git@github.com:test/repo.git", "project.yaml")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "failed to read instructions file")
+}
+
+// TestGenerateCommandWorkflowShellMode asserts the shell mode from the command
+// context reaches the generated workflow while the default stays direct.
+func TestGenerateCommandWorkflowShellMode(t *testing.T) {
+	tests := []struct {
+		name      string
+		shell     bool
+		wantShell bool
+	}{
+		{name: "tokens run directly by default", wantShell: false},
+		{name: "shell mode is carried to the workflow", shell: true, wantShell: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("KUBERNETES_SERVICE_HOST", "")
+			t.Chdir(t.TempDir())
+
+			ctx := &execcontext.Context{}
+			ctx.SetCommand([]string{"echo hello && echo world"})
+			ctx.SetShell(tt.shell)
+
+			wf, err := GenerateCommandWorkflow(ctx, "main", "git@github.com:test/repo.git")
+			require.NoError(t, err, "GenerateCommandWorkflow failed")
+			assert.Equal(t, tt.wantShell, wf.Shell)
+		})
+	}
 }
 
 // TestGenerateCommandWorkflowKubeTargetingOverride asserts the --context and

@@ -1,6 +1,0 @@
-- '`ralph command` keeps its token interface and direct execution as the default, and adds `--shell` with the `-s` alias to run one shell command string instead.'
-- With `--shell` or `-s`, `ralph command` requires exactly one non-empty command string and rejects a missing, empty, or multi-argument command before submitting a workflow.
-- A shell command string passed to `ralph command --shell` or `ralph command -s` reaches the container unchanged as one argument, including spaces, quotes, pipes, redirection, variables, globs, and `&&`.
-- '`ralph workflow command` keeps direct token execution by default and runs the supplied shell command through `sh -c` in the cloned repository when `--shell` or `-s` is set, failing the workflow and `ralph command` on a non-zero exit.'
-- '`ralph command --help` and `ralph workflow command --help` describe the default token execution, the `--shell` mode, and its `-s` alias.'
-- Apply a semver minor bump to the app version.

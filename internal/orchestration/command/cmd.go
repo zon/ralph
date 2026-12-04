@@ -2,18 +2,22 @@ package command
 
 import (
 	"errors"
+	"strings"
 
 	wksp "github.com/zon/ralph/internal/orchestration/workspace"
 )
 
-var ErrMissingCommand = errors.New("command cannot be empty")
+var (
+	ErrMissingCommand      = errors.New("command cannot be empty")
+	ErrInvalidShellCommand = errors.New("shell mode requires exactly one non-empty command string")
+)
 
 type WorkspaceSetupClient interface {
 	Setup(flags wksp.WorkspaceFlags) error
 }
 
 type ExecClient interface {
-	Run(tokens []string) error
+	Run(command []string, shell bool) error
 }
 
 func NewWorkflowCommandCmd(workspace WorkspaceSetupClient, exec ExecClient) *WorkflowCommandCmd {
@@ -34,6 +38,7 @@ type WorkflowCommandFlags struct {
 	BotName     string
 	BotEmail    string
 	Command     []string
+	Shell       bool
 }
 
 func (f WorkflowCommandFlags) WorkspaceFlags() wksp.WorkspaceFlags {
@@ -46,17 +51,17 @@ func (f WorkflowCommandFlags) WorkspaceFlags() wksp.WorkspaceFlags {
 }
 
 func (w *WorkflowCommandCmd) Run(flags WorkflowCommandFlags) error {
-	if len(flags.Command) == 0 {
-		return ErrMissingCommand
+	if err := validateCommand(flags.Command, flags.Shell); err != nil {
+		return err
 	}
 	if err := w.workspace.Setup(flags.WorkspaceFlags()); err != nil {
 		return err
 	}
-	return w.exec.Run(flags.Command)
+	return w.exec.Run(flags.Command, flags.Shell)
 }
 
 type WorkflowClient interface {
-	Submit(command []string) (string, error)
+	Submit(command []string, shell bool) (string, error)
 	StreamLogs(workflowName string) error
 }
 
@@ -72,14 +77,15 @@ type CommandCmd struct {
 
 type CommandFlags struct {
 	Command  []string
+	Shell    bool
 	NoFollow bool
 }
 
 func (c *CommandCmd) Run(flags CommandFlags) error {
-	if len(flags.Command) == 0 {
-		return ErrMissingCommand
+	if err := validateCommand(flags.Command, flags.Shell); err != nil {
+		return err
 	}
-	workflowName, err := c.workflow.Submit(flags.Command)
+	workflowName, err := c.workflow.Submit(flags.Command, flags.Shell)
 	if err != nil {
 		return err
 	}
@@ -87,4 +93,17 @@ func (c *CommandCmd) Run(flags CommandFlags) error {
 		return nil
 	}
 	return c.workflow.StreamLogs(workflowName)
+}
+
+func validateCommand(command []string, shell bool) error {
+	if shell {
+		if len(command) != 1 || strings.TrimSpace(command[0]) == "" {
+			return ErrInvalidShellCommand
+		}
+		return nil
+	}
+	if len(command) == 0 {
+		return ErrMissingCommand
+	}
+	return nil
 }
