@@ -11879,12 +11879,12 @@ Return the error for the first case and reap the leader before returning on ESRC
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="ecd37f57-d1ef-4d0d-9d8e-fac1999c538c#0" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="ecd37f57-d1ef-4d0d-9d8e-fac1999c538c#0" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L52-L54</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">The error from `os.RemoveAll` is discarded, and `os.Stat` errors other than &#34;not exist&#34; (e.g. permission denied on the parent path) are silently treated as &#34;nothing to clean up&#34;. If removal fails, the subsequent `git.Clone` into a non-empty directory fails with a vague error that hides the real cause. Propagate both errors.</div>
                 
