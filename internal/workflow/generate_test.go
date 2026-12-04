@@ -695,39 +695,61 @@ func TestWorkflowRender_CommandField(t *testing.T) {
 }
 
 func TestWorkflowRender_CommandFieldShell(t *testing.T) {
-	wf := &Workflow{
-		ProjectName:   "test-project",
-		Repo:          githubpkg.MakeRepo("owner", "repo"),
-		CloneBranch:   "main",
-		ProjectBranch: "feature-branch",
-		ProjectPath:   "project.yaml",
-		Command:       []string{"echo hello | tr a-z A-Z && echo $HOME > out.txt"},
-		Shell:         true,
+	tests := []struct {
+		name    string
+		command string
+	}{
+		{
+			name:    "pipes variables and chaining",
+			command: "echo hello | tr a-z A-Z && echo $HOME > out.txt",
+		},
+		{
+			name:    "quotes and globs",
+			command: `printf '%s\n' "hello world" | tr a-z A-Z > "$HOME/out.txt" && ls *.go`,
+		},
+		{
+			name:    "newlines and leading whitespace",
+			command: "  echo first\n  echo second  \n",
+		},
 	}
 
-	workflowYAML, err := wf.Render()
-	require.NoError(t, err, "Render failed")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			wf := &Workflow{
+				ProjectName:   "test-project",
+				Repo:          githubpkg.MakeRepo("owner", "repo"),
+				CloneBranch:   "main",
+				ProjectBranch: "feature-branch",
+				ProjectPath:   "project.yaml",
+				Command:       []string{tt.command},
+				Shell:         true,
+			}
 
-	var wfData map[string]interface{}
-	require.NoError(t, yaml.Unmarshal([]byte(workflowYAML), &wfData), "Failed to parse workflow YAML")
+			workflowYAML, err := wf.Render()
+			require.NoError(t, err, "Render failed")
 
-	spec := wfData["spec"].(map[string]interface{})
-	templates := spec["templates"].([]interface{})
-	tmpl := templates[0].(map[string]interface{})
-	container := tmpl["container"].(map[string]interface{})
+			var wfData map[string]interface{}
+			require.NoError(t, yaml.Unmarshal([]byte(workflowYAML), &wfData), "Failed to parse workflow YAML")
 
-	command := container["command"].([]interface{})
-	args := container["args"].([]interface{})
+			spec := wfData["spec"].(map[string]interface{})
+			templates := spec["templates"].([]interface{})
+			tmpl := templates[0].(map[string]interface{})
+			container := tmpl["container"].(map[string]interface{})
 
-	assert.Equal(t, "ralph", command[0], "Command should be 'ralph'")
-	assert.Equal(t, []interface{}{
-		"workflow", "command",
-		"--repo", "owner/repo",
-		"--clone", "main",
-		"--shell",
-		"--",
-		"echo hello | tr a-z A-Z && echo $HOME > out.txt",
-	}, args, "Args should pass the shell command string unchanged as one argument")
+			command := container["command"].([]interface{})
+			args := container["args"].([]interface{})
+
+			assert.Equal(t, "ralph", command[0], "Command should be 'ralph'")
+			assert.Equal(t, []interface{}{
+				"workflow", "command",
+				"--repo", "owner/repo",
+				"--clone", "main",
+				"--shell",
+				"--",
+				tt.command,
+			}, args, "Args should pass the shell command string unchanged as one argument")
+		})
+	}
 }
 
 func TestWorkflowRender_CommandFieldEmpty(t *testing.T) {

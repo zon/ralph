@@ -6,8 +6,10 @@ import (
 	"github.com/alecthomas/kong"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.yaml.in/yaml/v4"
 
 	orchestrationCommand "github.com/zon/ralph/internal/orchestration/command"
+	internalwf "github.com/zon/ralph/internal/workflow"
 )
 
 func TestCommandCmd_MissingCommand(t *testing.T) {
@@ -142,6 +144,81 @@ func TestCommandCmdParsing(t *testing.T) {
 			assert.Equal(t, tt.wantVerbose, cmd.Command.Verbose)
 			assert.Equal(t, tt.wantContext, cmd.Command.Context)
 			assert.Equal(t, tt.wantNamespace, cmd.Command.Namespace)
+		})
+	}
+}
+
+// TestCommandShellStringRoundTripToContainer asserts a shell command string
+// parsed by `ralph command --shell` reaches the `ralph workflow command`
+// container entrypoint unchanged as one argument. It runs both CLI parses
+// around workflow generation and YAML rendering so quoting, globbing, and shell
+// operators are not lost or split along the way.
+func TestCommandShellStringRoundTripToContainer(t *testing.T) {
+	tests := []struct {
+		name    string
+		flag    string
+		command string
+	}{
+		{
+			name:    "quotes pipes redirection variables globs and chaining",
+			flag:    "--shell",
+			command: `printf '%s\n' "hello world" | tr a-z A-Z > "$HOME/out.txt" && ls *.go`,
+		},
+		{
+			name:    "short alias keeps the shell string whole",
+			flag:    "-s",
+			command: `echo "hello world" | tr a-z A-Z && echo $HOME > out.txt`,
+		},
+		{
+			name:    "newlines and surrounding whitespace",
+			flag:    "--shell",
+			command: "  echo first\n  echo second  \n",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("KUBERNETES_SERVICE_HOST", "")
+			t.Chdir(t.TempDir())
+
+			user := &Cmd{}
+			parser, err := kong.New(user,
+				kong.Name("ralph"),
+				kong.Exit(func(int) {}),
+			)
+			require.NoError(t, err)
+			_, err = parser.Parse([]string{"command", tt.flag, "--", tt.command})
+			require.NoError(t, err)
+			require.Equal(t, []string{tt.command}, user.Command.Command, "the user CLI parses the shell command string as one argument")
+			require.True(t, user.Command.Shell)
+
+			wf, err := internalwf.GenerateCommandWorkflow(user.Command.newExecutionContext(), "main", "git@github.com:owner/repo.git")
+			require.NoError(t, err)
+			rendered, err := wf.Render()
+			require.NoError(t, err)
+
+			var workflow map[string]interface{}
+			require.NoError(t, yaml.Unmarshal([]byte(rendered), &workflow))
+			spec := workflow["spec"].(map[string]interface{})
+			templates := spec["templates"].([]interface{})
+			tmpl := templates[0].(map[string]interface{})
+			container := tmpl["container"].(map[string]interface{})
+			rawArgs := container["args"].([]interface{})
+			args := make([]string, 0, len(rawArgs))
+			for _, arg := range rawArgs {
+				args = append(args, arg.(string))
+			}
+
+			containerCmd := &Cmd{}
+			containerParser, err := kong.New(containerCmd,
+				kong.Name("ralph"),
+				kong.Exit(func(int) {}),
+			)
+			require.NoError(t, err)
+			_, err = containerParser.Parse(args)
+			require.NoError(t, err)
+			require.True(t, containerCmd.Workflow.Command.Shell)
+			assert.Equal(t, []string{tt.command}, containerCmd.Workflow.Command.Command, "the shell command reaches the container unchanged as one argument")
 		})
 	}
 }
