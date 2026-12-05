@@ -50,7 +50,11 @@ func PrepareWorkspace(out *output.Client, repoURL, branch, workDir string) error
 	}
 
 	if _, err := os.Stat(workDir); err == nil {
-		os.RemoveAll(workDir)
+		if err := os.RemoveAll(workDir); err != nil {
+			return fmt.Errorf("failed to remove existing work dir %s: %w", workDir, err)
+		}
+	} else if !os.IsNotExist(err) {
+		return fmt.Errorf("failed to check work dir %s: %w", workDir, err)
 	}
 
 	if err := git.Clone(repoURL, branch, workDir); err != nil {

@@ -281,4 +281,14 @@ func TestPrepareWorkspace(t *testing.T) {
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "failed to clone repository")
 	})
+
+	t.Run("returns error when the work dir cannot be inspected", func(t *testing.T) {
+		defer os.Chdir(safeDir)
+
+		workDir := filepath.Join(t.TempDir(), "repo\x00invalid")
+
+		err := PrepareWorkspace(out, "/nonexistent/path/to/repo", "main", workDir)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to check work dir")
+	})
 }
