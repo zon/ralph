@@ -6818,12 +6818,12 @@ The same gap applies to `RunRemoteFromClone` when neither branch nor prefix is s
         
             
             
-            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="a6c01d03-5956-48dc-b812-6ec826342fde#0" hidden>
+            <div class="comment-card" data-comment-card data-category="bug" data-severity="medium" data-mark-id="a6c01d03-5956-48dc-b812-6ec826342fde#0" hidden data-mark="fixed">
                 <div class="comment-meta">
                     <span class="comment-badge cat-bug">bug</span>
                     <span class="comment-badge severity-medium">medium</span>
                     <span class="comment-lines sr-only">L37-L38</span>
-                    <span class="comment-badge mark-chip" data-mark-chip hidden></span>
+                    <span class="comment-badge mark-chip mark-fixed" data-mark-chip>fixed</span>
                 </div>
                 <div class="comment-content">`BlockedFileExists` resolves `blocked.md` against the git repo root, but every other report/blocked path in this file (`ReportExists`, `CommitFromReport`, `CommitFromBlocked`) is relative to the process working directory, and the agent also writes `blocked.md` next to `report.md` in the cwd. When ralph is started from a subdirectory of the repository (local mode does not chdir to the repo root), the block is written to `&lt;cwd&gt;/blocked.md`, `BlockedFileExists()` checks `&lt;repoRoot&gt;/blocked.md` and returns false, so the iteration loop keeps running and the post-commit blocked check never fires; conversely, if the file happens to exist only at the repo root, `CommitFromBlocked` fails to read it. Either stat `blocked.md` relative to the cwd (matching the report handling), or make both the existence check and `CommitFromBlocked` resolve the same repo root. Also note that a `find repo root` failure is silently converted to &#34;not blocked&#34;, hiding a broken git state.</div>
                 

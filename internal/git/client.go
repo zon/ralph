@@ -3,7 +3,6 @@ package git
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"github.com/zon/ralph/internal/context"
 )
@@ -29,12 +28,12 @@ func (a *Client) SwitchToLoopBranch(slug string) error {
 	return ValidateGitStateAndSwitchBranch(a.ctx, LoopBranch(slug))
 }
 
+// BlockedFileExists reports whether the agent left blocked.md in the working
+// directory. It resolves the file relative to the process working directory,
+// like ReportExists and CommitFromBlocked, because the agent writes blocked.md
+// beside report.md in its working directory.
 func (a *Client) BlockedFileExists() bool {
-	repoRoot, err := FindRepoRoot()
-	if err != nil {
-		return false
-	}
-	_, err = os.Stat(filepath.Join(repoRoot, "blocked.md"))
+	_, err := os.Stat("blocked.md")
 	return err == nil
 }
 
