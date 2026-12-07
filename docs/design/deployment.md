@@ -18,7 +18,7 @@ The Containerfile has five stages:
 * A Bun stage installs the pinned OpenCode package and keeps only the native binary for this platform.
 * An Ubuntu runtime provides git and the GitHub CLI, then adds the Argo CLI, OpenCode, and the Ralph binary. It carries no language toolchain and no browser.
 
-The review image, `ghcr.io/zon/ralph-review`, layers zpecs and the Open Code Review CLI on the Ralph image. The Go toolchain image builds on the review image, so it carries both. See [Container Design](container.md#review-image).
+The review image, `ghcr.io/zon/ralph-review`, layers zpecs, the Open Code Review CLI, and the octoba CLI on the Ralph image. The Go toolchain image builds on the review image, so it carries all three. See [Container Design](container.md#review-image).
 
 The image also carries a global OpenCode configuration that lets the agent act without a client to answer permission prompts. The container boundary is the sandbox. Web search selects its provider automatically, because the first search otherwise asks the user to choose one, a prompt an unattended run cannot answer. A failed search is a tool error, not a stalled run, and the agent still fetches pages with webfetch and the shell. The image disables OpenCode updates, so the pinned version is the version every run uses.
 

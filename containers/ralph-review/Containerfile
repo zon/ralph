@@ -39,17 +39,23 @@ RUN git clone --quiet --depth 1 --branch v${OCR_VERSION} https://github.com/alib
         -ldflags "-s -w -X main.Version=v${OCR_VERSION}" \
         -o /out/ocr ./cmd/opencodereview
 
+# Octoba stage - take the octoba CLI from the released dev image. The tag names
+# the release the binary reports and the digest is the pin, so the build stays
+# reproducible and only the binary reaches the runtime.
+FROM --platform=linux/amd64 ghcr.io/zon/octoba:1.0.0-d22@sha256:3e50dbc76de2694ae25e7a5aa549540431c8030c5089117386d6c1dd03171b2c AS octoba
+
 FROM --platform=linux/amd64 ${RALPH_IMAGE}
 
 ARG RALPH_VERSION
 
 LABEL org.opencontainers.image.title="Ralph Review" \
-      org.opencontainers.image.description="Ralph executor with zpecs and Open Code Review" \
+      org.opencontainers.image.description="Ralph executor with zpecs, Open Code Review, and Octoba" \
       org.opencontainers.image.source="https://github.com/zon/ralph" \
       org.opencontainers.image.version="${RALPH_VERSION}"
 
 COPY --from=zpecs /out/zpecs /usr/local/bin/zpecs
 COPY --from=ocr /out/ocr /usr/local/bin/ocr
+COPY --from=octoba /usr/local/bin/octoba /usr/local/bin/octoba
 
 WORKDIR /workspace
 
