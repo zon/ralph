@@ -36,9 +36,22 @@ func TestGitClientBlockedFileExists(t *testing.T) {
 		assert.False(t, client.BlockedFileExists())
 	})
 
-	t.Run("returns true when blocked.md exists in repo root", func(t *testing.T) {
+	t.Run("returns true when blocked.md exists in the working directory", func(t *testing.T) {
 		blockedPath := filepath.Join(workDir, "blocked.md")
 		require.NoError(t, os.WriteFile(blockedPath, []byte("blocked"), 0644))
+		t.Cleanup(func() { require.NoError(t, os.Remove(blockedPath)) })
+		assert.True(t, client.BlockedFileExists())
+	})
+
+	t.Run("resolves blocked.md relative to a repository subdirectory", func(t *testing.T) {
+		subDir := filepath.Join(workDir, "sub")
+		require.NoError(t, os.MkdirAll(subDir, 0755))
+		t.Chdir(subDir)
+
+		require.NoError(t, os.WriteFile(filepath.Join(workDir, "blocked.md"), []byte("blocked"), 0644))
+		assert.False(t, client.BlockedFileExists(), "blocked.md at the repository root is not the agent's file")
+
+		require.NoError(t, os.WriteFile("blocked.md", []byte("blocked"), 0644))
 		assert.True(t, client.BlockedFileExists())
 	})
 }
