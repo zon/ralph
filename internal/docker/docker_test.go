@@ -314,6 +314,27 @@ func TestReviewContainerfileBuildsZpecsFromPinnedCommit(t *testing.T) {
 		"Review runtime stage should not carry the zpecs build's module cache")
 }
 
+func TestReviewContainerfileCopiesOctobaFromPinnedImage(t *testing.T) {
+	projectRoot := filepath.Join("..", "..")
+	containerfilePath := filepath.Join(projectRoot, "containers", "ralph-review", "Containerfile")
+
+	content, err := os.ReadFile(containerfilePath)
+	require.NoError(t, err, "Should be able to read the review Containerfile")
+
+	dockerfile := string(content)
+	octoba := containerfileStage(t, dockerfile, "octoba")
+	runtime := runtimeStage(t, dockerfile)
+
+	basePattern := regexp.MustCompile(`(?m)^FROM\s+(?:--platform=\S+\s+)?ghcr\.io/zon/octoba:\S+@sha256:[0-9a-f]{64}\s+AS\s+octoba\s*$`)
+	assert.Regexp(t, basePattern, octoba,
+		"octoba stage should take the released image pinned by tag and digest")
+	assert.NotContains(t, octoba, "git clone",
+		"octoba stage should not rebuild the CLI from source when a release image exists")
+
+	assert.Contains(t, runtime, "COPY --from=octoba /usr/local/bin/octoba /usr/local/bin/octoba",
+		"Review runtime stage should copy the octoba CLI from the released image")
+}
+
 // TestReviewContainerfileBuildsOpenCodeReview covers the ocr command. Its npm
 // package is a JavaScript launcher, so the stage builds the same static
 // linux/amd64 binary from the release tag instead. The released asset carries

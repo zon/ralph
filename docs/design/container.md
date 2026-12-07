@@ -42,15 +42,16 @@ The runtime carries no Go module cache, Bun installation, or npm package tree. T
 
 ## Review Image
 
-The review image, `ralph-review`, adds the tools a workflow needs to work with a code review report and the spec definitions. It starts from the Ralph image at the same version.
+The review image, `ralph-review`, adds the tools a workflow needs to work with a code review report, the spec definitions, and Octoba's event flows. It starts from the Ralph image at the same version.
 
-Its Containerfile has three stages:
+Its Containerfile has four stages:
 
 1. **zpecs** - a Go image builds the zpecs CLI from the specs repository at a pinned commit. The repository publishes no release tags, so the commit is the pin, and the build injects the version from its `VERSION` file.
 2. **Open Code Review** - a Go image builds the command from the pinned release tag with `golang.org/x/net` raised, because the released `opencodereview-linux-amd64` asset ships v0.60.0 with CVE-2026-78661 and a released binary cannot be patched. The result is a static binary, so the image needs no JavaScript runtime.
-3. **Runtime** - the Ralph image adds zpecs and `ocr`.
+3. **Octoba** - the released octoba image at the pinned dev version provides the CLI. The image is pinned by tag and digest, so the build stays reproducible, and only the binary reaches the runtime.
+4. **Runtime** - the Ralph image adds zpecs, `ocr`, and `octoba`.
 
-The override goes away once a release ships the fixed dependency. [Regressions](../../regressions.md) records returning to the release asset.
+The `ocr` override goes away once a release ships the fixed dependency. [Regressions](../../regressions.md) records returning to the release asset.
 
 The Go toolchain image builds on the review image, so it carries both commands.
 
