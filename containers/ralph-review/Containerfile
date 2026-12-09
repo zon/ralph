@@ -42,7 +42,7 @@ RUN git clone --quiet --depth 1 --branch v${OCR_VERSION} https://github.com/alib
 # Octoba stage - take the octoba CLI from the released dev image. The tag names
 # the release the binary reports and the digest is the pin, so the build stays
 # reproducible and only the binary reaches the runtime.
-FROM --platform=linux/amd64 ghcr.io/zon/octoba:1.0.0-d37@sha256:47fbff6d9e3f4deae32a0e24d252f66fcb05e64f0ef8d328551ffaf007464a01 AS octoba
+FROM --platform=linux/amd64 ghcr.io/zon/octoba:1.0.0-d46@sha256:4aadb8b228501d0368fc4186a145db777f7f203d6fad374cd75ff61d8c158dc4 AS octoba
 
 FROM --platform=linux/amd64 ${RALPH_IMAGE}
 
