@@ -1,0 +1,15 @@
+context: lab
+namespace: ralph
+
+image: ghcr.io/zon/go-dev:1.0.2
+
+model: deepseek/deepseek-flash#high
+
+repos:
+  - uri: https://github.com/zon/ralph
+    workingDir: true
+
+workflows:
+  github.zon/ralph.push:
+    mutex: update
+    prompt: Use the update-dependency skill. Check out the dev branch and open the pull request against dev.
