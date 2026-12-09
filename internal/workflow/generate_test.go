@@ -328,7 +328,7 @@ func TestDebugWrapperScriptRequiresGo(t *testing.T) {
 	require.NotEqual(t, -1, clone, "Debug script should clone the Ralph source")
 	assert.Less(t, goCheck, clone, "Debug script should check for go before it clones the Ralph source")
 
-	assert.Contains(t, debugWrapperScript, "ghcr.io/zon/ralph-go",
+	assert.Contains(t, debugWrapperScript, "ghcr.io/zon/go-dev",
 		"The missing-toolchain error should name the Go toolchain image")
 	assert.Regexp(t, `(?m)^\s*exit 1\s*$`, debugWrapperScript,
 		"The debug script should exit non-zero when go is missing")

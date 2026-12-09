@@ -336,7 +336,7 @@ func (w *Workflow) buildMainTemplate() map[string]interface{} {
 // script. A missing toolchain fails before the clone so no project work runs.
 const debugWrapperScript = `set -e
 if ! command -v go >/dev/null 2>&1; then
-  echo "error: debug mode requires the Go toolchain, which the default Ralph image does not include. Set workflow.image to ghcr.io/zon/ralph-go." >&2
+  echo "error: debug mode requires the Go toolchain, which the default Ralph image does not include. Set workflow.image to a Go toolchain image such as ghcr.io/zon/go-dev." >&2
   exit 1
 fi
 echo "Debug mode: cloning ralph branch '${RALPH_DEBUG_BRANCH}' to /workspace/ralph..."
