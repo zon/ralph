@@ -61,7 +61,7 @@ RUN git clone --quiet --depth 1 --branch ${ARGO_VERSION} https://github.com/argo
 # OpenCode stage - install the pinned OpenCode CLI in a Bun image and keep only
 # the native linux/amd64 binary. The module cache and the platform packages for
 # musl, baseline, and other operating systems stay in this stage.
-FROM --platform=linux/amd64 docker.io/oven/bun:1.4.4-slim AS opencode
+FROM --platform=linux/amd64 docker.io/oven/bun:1.4.5-slim AS opencode
 
 ENV BUN_INSTALL=/usr/local/bun
 ENV BUN_INSTALL_BIN=${BUN_INSTALL}/bin
