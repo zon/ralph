@@ -283,6 +283,56 @@ func TestPullAndPush_AbortsConflictingRebase(t *testing.T) {
 	assert.Empty(t, runGitForTest(t, workDir, "status", "--porcelain"), "the checkout is clean")
 }
 
+// TestPullAndPush_KeepsResolvedMerge verifies that a merge of the base branch
+// the agent resolved is pushed as is. A plain pull --rebase would flatten the
+// merge and replay the base branch's commits, hitting the same conflict again.
+func TestPullAndPush_KeepsResolvedMerge(t *testing.T) {
+	workDir, remoteDir := setupBareRemoteRepo(t)
+	t.Chdir(workDir)
+	base := currentBranchForTest(t, workDir)
+
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "shared.txt"), []byte("one\n"), 0644))
+	require.NoError(t, StageAll())
+	require.NoError(t, Commit("add shared file"))
+	_, err := Push(nil, base)
+	require.NoError(t, err)
+
+	// The feature branch is already on the remote, as when a run resumes it.
+	require.NoError(t, CheckoutOrCreateBranch("feature/merge"))
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "shared.txt"), []byte("feature\n"), 0644))
+	require.NoError(t, StageAll())
+	require.NoError(t, Commit("feature edit"))
+	_, err = Push(nil, "feature/merge")
+	require.NoError(t, err)
+
+	// The base branch moves on, editing the same line.
+	other := t.TempDir()
+	out, err := exec.Command("git", "clone", remoteDir, other).CombinedOutput()
+	require.NoError(t, err, "git clone: %s", out)
+	runGitForTest(t, other, "config", "user.email", "test@example.com")
+	runGitForTest(t, other, "config", "user.name", "Test User")
+	require.NoError(t, os.WriteFile(filepath.Join(other, "shared.txt"), []byte("base\n"), 0644))
+	runGitForTest(t, other, "add", ".")
+	runGitForTest(t, other, "commit", "-m", "base edit")
+	runGitForTest(t, other, "push", "origin", base)
+
+	// Merge the base branch, resolve the conflict and leave the merge staged, as
+	// the agent did.
+	runGitForTest(t, workDir, "fetch", "origin", base)
+	_, err = runGit("merge", "FETCH_HEAD")
+	require.Error(t, err, "the merge conflicts")
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "shared.txt"), []byte("resolved\n"), 0644))
+	require.NoError(t, StageAll())
+
+	require.NoError(t, PullAndPush(false, "", ""))
+	assert.False(t, rebaseInProgress())
+
+	assert.Equal(t, runGitForTest(t, workDir, "rev-parse", "HEAD"), runGitForTest(t, remoteDir, "rev-parse", "feature/merge"), "the merge commit is pushed")
+	content, err := os.ReadFile(filepath.Join(workDir, "shared.txt"))
+	require.NoError(t, err)
+	assert.Equal(t, "resolved\n", string(content))
+}
+
 // TestPullRebase_LeavesRunningRebaseAlone verifies that a rebase which was
 // already running before the pull is not aborted by the pull's cleanup.
 func TestPullRebase_LeavesRunningRebaseAlone(t *testing.T) {

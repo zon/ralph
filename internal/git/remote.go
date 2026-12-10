@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"strings"
 )
 
@@ -78,10 +79,25 @@ func PullRebase(auth *AuthConfig) error {
 		}
 	}
 
+	// When the remote tip is already in local history there is nothing to
+	// integrate. Rebasing anyway would flatten any merge commit the agent made,
+	// such as a merge of the base branch, and replay the base branch's commits
+	// one at a time, raising the conflicts the merge already resolved.
+	if !rebaseAlreadyRunning {
+		upToDate, err := remoteTipIsAncestor(branch)
+		if err != nil {
+			return err
+		}
+		if upToDate {
+			return nil
+		}
+	}
+
 	// A pull that stops on a conflict leaves conflict markers and a detached
 	// HEAD behind, which breaks every later git step, so abort the rebase this
-	// pull started.
-	_, err = runGit("pull", "--rebase", "origin", branch)
+	// pull started. --rebase=merges keeps merge commits instead of flattening
+	// them.
+	_, err = runGit("pull", "--rebase=merges", "origin", branch)
 	if err != nil {
 		if !rebaseAlreadyRunning {
 			_, _ = runGit("rebase", "--abort")
@@ -90,6 +106,23 @@ func PullRebase(auth *AuthConfig) error {
 	}
 
 	return nil
+}
+
+// remoteTipIsAncestor fetches the remote branch and reports whether its tip is
+// already reachable from HEAD, so local history only adds to the remote.
+func remoteTipIsAncestor(branch string) (bool, error) {
+	if _, err := runGit("fetch", "origin", branch); err != nil {
+		return false, fmt.Errorf("failed to fetch %s before pull: %w", branch, err)
+	}
+	_, err := runGit("merge-base", "--is-ancestor", "FETCH_HEAD", "HEAD")
+	if err == nil {
+		return true, nil
+	}
+	var exitErr *exec.ExitError
+	if errors.As(err, &exitErr) && exitErr.ExitCode() == 1 {
+		return false, nil
+	}
+	return false, fmt.Errorf("failed to compare %s with HEAD: %w", branch, err)
 }
 
 // rebaseInProgress reports whether a rebase stopped part-way and can be
