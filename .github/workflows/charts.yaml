@@ -24,7 +24,7 @@ jobs:
       - name: Set up Helm
         uses: azure/setup-helm@v5
         with:
-          version: v4.3.2
+          version: v4.3.3
 
       - name: Login to Container Registry
         env:
