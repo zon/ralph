@@ -39,7 +39,7 @@ RUN apt-get update \
 # release tag lets us raise those dependencies and keeps the Go module cache
 # out of the runtime image. Drop each override once a release ships the fixed
 # version.
-FROM --platform=linux/amd64 docker.io/library/golang:1.27.4-trixie AS argo
+FROM --platform=linux/amd64 docker.io/library/golang:1.27.5-trixie AS argo
 
 ENV CGO_ENABLED=0
 RUN mkdir /out
