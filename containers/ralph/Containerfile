@@ -47,7 +47,7 @@ RUN mkdir /out
 # Argo Workflows CLI, built with a fixed go-jose and x/net. The CLI embeds the
 # UI directory, which only the server uses; like upstream's own CLI build, give
 # it a placeholder instead of building the UI.
-ENV ARGO_VERSION=v4.1.6
+ENV ARGO_VERSION=v4.1.7
 ENV ARGO_JOSE_VERSION=v4.1.9
 ENV ARGO_NET_VERSION=v0.65.0
 RUN git clone --quiet --depth 1 --branch ${ARGO_VERSION} https://github.com/argoproj/argo-workflows.git /tmp/argo \
