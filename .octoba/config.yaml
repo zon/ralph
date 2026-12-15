@@ -10,6 +10,6 @@ repos:
     workingDir: true
 
 workflows:
-  github.zon/ralph.push:
+  github.zon/ralph.workflow_run:
     mutex: update
     prompt: Use the update-dependency skill. Check out the dev branch and open the pull request against dev.
