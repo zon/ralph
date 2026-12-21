@@ -187,7 +187,7 @@ func (a *AgentClient) GenerateChangelog(proj *project.Project) error {
 }
 
 // ResolveMergeConflicts invokes the configured agent to resolve a base-branch
-// merge conflict, run the tests, and stage the resolved files. It runs with the
+// merge conflict, run the tests, and commit the merge. It runs with the
 // configured agent because resolving conflicts writes repository code.
 func (a *AgentClient) ResolveMergeConflicts(baseBranch, projectBranch string) error {
 	prompt, err := ai.BuildResolveMergeConflictsPrompt(baseBranch, projectBranch)

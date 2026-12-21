@@ -60,7 +60,7 @@ Synchronization happens before the first iteration and again immediately before 
 
 Synchronization fetches the base branch and merges it only when the base branch is not already contained in the working branch. When the fetch fails, Ralph logs a warning and continues without merging.
 
-When the merge conflicts, Ralph aborts it and asks the configured AI agent to resolve the conflicts, run the tests, and stage the result. If the agent fails, the command returns an error and no pull request is opened.
+When the merge conflicts, Ralph aborts it and asks the configured AI agent to resolve the conflicts, run the tests, and commit the merge. Ralph verifies the merge is complete. If the agent or verification fails, the command returns an error and no pull request is opened.
 
 ## Model
 

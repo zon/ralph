@@ -244,8 +244,8 @@ func (a *loopAIClient) PrintStats() {
 }
 
 // ResolveMergeConflicts resolves a conflicting base-branch merge, runs the
-// tests, and stages the resolved files, using the configured agent because
-// resolving conflicts writes repository code.
+// tests, and commits the merge, using the configured agent because resolving
+// conflicts writes repository code.
 func (a *loopAIClient) ResolveMergeConflicts(baseBranch, projectBranch string) error {
 	return NewAgentClient(a.ctx, opencode.New()).ResolveMergeConflicts(baseBranch, projectBranch)
 }

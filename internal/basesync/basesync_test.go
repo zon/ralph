@@ -17,15 +17,16 @@ type fakeGit struct {
 	needsMergeErr  error
 	mergeErr       error
 	abortMergeErr  error
-	commitMergeErr error
+	verifyMergeErr error
 
-	fetchBranchCalled bool
-	needsMergeCalled  bool
-	mergeCalled       bool
-	commitMergeCalled bool
-	abortMergeCalls   int
-	lastFetchedBranch string
-	lastMergedBranch  string
+	fetchBranchCalled  bool
+	needsMergeCalled   bool
+	mergeCalled        bool
+	verifyMergeCalled  bool
+	abortMergeCalls    int
+	lastFetchedBranch  string
+	lastMergedBranch   string
+	lastVerifiedBranch string
 }
 
 func (f *fakeGit) FetchBranch(branch string) error {
@@ -50,9 +51,10 @@ func (f *fakeGit) AbortMerge() error {
 	return f.abortMergeErr
 }
 
-func (f *fakeGit) CommitMerge() error {
-	f.commitMergeCalled = true
-	return f.commitMergeErr
+func (f *fakeGit) VerifyMerge(branch string) error {
+	f.verifyMergeCalled = true
+	f.lastVerifiedBranch = branch
+	return f.verifyMergeErr
 }
 
 // fakeAI records the conflict resolutions and returns an injected error.
@@ -94,7 +96,7 @@ func TestSync(t *testing.T) {
 		wantMerge       bool
 		wantAborts      int
 		wantResolve     bool
-		wantCommit      bool
+		wantVerify      bool
 		wantWarnings    int
 		wantMergedRef   string
 	}{
@@ -145,7 +147,7 @@ func TestSync(t *testing.T) {
 			wantMerge:      true,
 			wantAborts:     1,
 			wantResolve:    true,
-			wantCommit:     true,
+			wantVerify:     true,
 			wantMerged:     true,
 			wantMergedRef:  "main",
 		},
@@ -171,7 +173,7 @@ func TestSync(t *testing.T) {
 			wantMerge:      true,
 			wantAborts:     1,
 			wantResolve:    true,
-			wantCommit:     true,
+			wantVerify:     true,
 			wantMerged:     true,
 			wantMergedRef:  "main",
 			wantWarnings:   1,
@@ -191,17 +193,19 @@ func TestSync(t *testing.T) {
 			wantWarnings:    1,
 		},
 		{
-			name:           "commit failure returns the error",
-			base:           "main",
-			git:            &fakeGit{needsMerge: true, mergeErr: errors.New("conflict"), commitMergeErr: errors.New("commit boom")},
-			ai:             &fakeAI{},
-			wantFetch:      true,
-			wantNeedsMerge: true,
-			wantMerge:      true,
-			wantAborts:     1,
-			wantResolve:    true,
-			wantCommit:     true,
-			wantErr:        true,
+			name:            "verification failure returns the error",
+			base:            "main",
+			git:             &fakeGit{needsMerge: true, mergeErr: errors.New("conflict"), verifyMergeErr: errors.New("verify boom")},
+			ai:              &fakeAI{},
+			wantFetch:       true,
+			wantNeedsMerge:  true,
+			wantMerge:       true,
+			wantAborts:      2,
+			wantResolve:     true,
+			wantVerify:      true,
+			wantErr:         true,
+			wantErrContains: []string{"verify boom"},
+			wantMergedRef:   "main",
 		},
 		{
 			name:           "worktree merges the fetched remote base",
@@ -244,13 +248,16 @@ func TestSync(t *testing.T) {
 			assert.Equal(t, tt.wantMerge, git.mergeCalled, "whether a merge is attempted")
 			assert.Equal(t, tt.wantAborts, git.abortMergeCalls, "how many times a conflicting merge is aborted")
 			assert.Equal(t, tt.wantResolve, ai.resolveCalled, "whether the agent resolves conflicts")
-			assert.Equal(t, tt.wantCommit, git.commitMergeCalled, "whether the resolved merge is committed")
+			assert.Equal(t, tt.wantVerify, git.verifyMergeCalled, "whether the resolved merge is verified")
 			assert.Len(t, out.warnings, tt.wantWarnings, "the number of warnings logged")
 			if tt.wantFetch {
 				assert.Equal(t, tt.base, git.lastFetchedBranch, "the fetched branch")
 			}
 			if tt.wantMergedRef != "" {
 				assert.Equal(t, tt.wantMergedRef, git.lastMergedBranch, "the merged ref")
+			}
+			if tt.wantVerify {
+				assert.Equal(t, tt.wantMergedRef, git.lastVerifiedBranch, "the verified ref")
 			}
 			if tt.wantWarnings > 0 {
 				assert.Contains(t, out.warnings[0], tt.base, "the warning names the base branch")
@@ -270,6 +277,7 @@ func TestSyncConflictResolutionReceivesRefs(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "main", ai.lastBase)
 	assert.Equal(t, "loop-fmt", ai.lastProject)
+	assert.Equal(t, "main", git.lastVerifiedBranch, "the agent's merge is verified against the same base ref")
 }
 
 // TestSyncFailedResolutionAbortsLeftoverMerge covers the "Failed merge leaves no

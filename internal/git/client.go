@@ -170,9 +170,10 @@ func (a *Client) AbortMerge() error {
 	return AbortMerge()
 }
 
-// CommitMerge completes the in-progress merge the AI agent resolved and staged.
-func (a *Client) CommitMerge() error {
-	return CommitMerge()
+// VerifyMerge checks that the AI agent committed the resolved merge and left a
+// clean working tree containing the base branch.
+func (a *Client) VerifyMerge(branch string) error {
+	return VerifyMerge(branch)
 }
 
 // Push pushes the current branch to the remote so a pre-pull-request base-branch

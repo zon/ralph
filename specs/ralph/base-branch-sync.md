@@ -83,14 +83,15 @@ The command SHALL fetch the base branch and merge it into the working branch whe
 
 ### Requirement: Merge conflicts resolved by AI
 
-When a merge produces conflicts, the command SHALL abort the merge and invoke an AI agent to resolve the conflicts, run the tests, and stage the resolved files. Because resolving conflicts writes repository code, the invocation SHALL follow the calling command's agent rules (see [run.md](run.md), [loop.md](loop.md), and [prompt.md](prompt.md)). If resolution fails, the command SHALL return an error, and when the merge happened before the pull request, no pull request SHALL be opened.
+When a merge produces conflicts, the command SHALL abort the merge and invoke an AI agent to resolve the conflicts, run the tests, and commit the merge, leaving no merge in progress and a clean working tree. The command SHALL verify that the merge is complete before continuing: no merge in progress, a clean working tree, and the working branch contains the base branch. Because resolving conflicts writes repository code, the invocation SHALL follow the calling command's agent rules (see [run.md](run.md), [loop.md](loop.md), and [prompt.md](prompt.md)). If resolution or verification fails, the command SHALL return an error, and when the merge happened before the pull request, no pull request SHALL be opened.
 
 #### Scenario: Conflicts resolved by AI
 
 - GIVEN a merge attempt produces conflicts
 - WHEN the merge fails
 - THEN the merge is aborted
-- AND the configured AI agent is invoked with instructions to resolve all conflicts, run tests, and stage the resolved files
+- AND the configured AI agent is invoked with instructions to resolve all conflicts, run tests, and commit the merge
+- AND the merge is verified complete with no merge in progress and a clean working tree
 - AND execution continues after resolution
 
 #### Scenario: Conflict resolution failure aborts the run
@@ -101,8 +102,15 @@ When a merge produces conflicts, the command SHALL abort the merge and invoke an
 - THEN an error is returned
 - AND when the merge happened before the pull request, no pull request is opened
 
+#### Scenario: Merge verification failure aborts the run
+
+- GIVEN an AI conflict resolution leaves the merge in progress or the working tree dirty
+- WHEN synchronization verifies the merge
+- THEN an error is returned
+- AND when the merge happened before the pull request, no pull request is opened
+
 #### Scenario: Failed merge leaves no half-finished state
 
 - GIVEN a merge attempt produces conflicts
-- WHEN the AI conflict resolution fails
+- WHEN the AI conflict resolution fails or verification fails
 - THEN the repository is not left in a conflicted, mid-merge state

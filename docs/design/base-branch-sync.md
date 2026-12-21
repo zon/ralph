@@ -25,6 +25,6 @@ After the pre-pull-request merge, Ralph pushes the merge so the pull request see
 
 ## Conflicts
 
-When the merge conflicts, Ralph aborts it and asks the configured AI agent to resolve the conflicts, run the tests, and stage the result. The agent writes repository code, so this follows the calling command's agent rules. See [Run Design](run.md) and [AI Design](ai.md).
+When the merge conflicts, Ralph aborts it and asks the configured AI agent to resolve the conflicts, run the tests, and commit the merge. The agent owns the merge commit; it leaves no merge in progress and a clean working tree. The agent writes repository code, so this follows the calling command's agent rules. See [Run Design](run.md) and [AI Design](ai.md).
 
-Ralph commits the staged resolution so the merge is complete before it returns. If the agent fails, the command returns an error and does not open a pull request. Ralph never leaves the repository in a conflicted, mid-merge state.
+Ralph verifies the merge is complete before it returns: no merge is in progress, the working tree is clean, and the working branch contains the base branch. If the agent fails or verification fails, the command returns an error and does not open a pull request. Ralph never leaves the repository in a conflicted, mid-merge state.

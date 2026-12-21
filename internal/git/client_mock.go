@@ -22,7 +22,7 @@ type MockClient struct {
 	NeedsMergeFunc               func(branch string) (bool, error)
 	MergeFunc                    func(branch string) error
 	AbortMergeFunc               func() error
-	CommitMergeFunc              func() error
+	VerifyMergeFunc              func(branch string) error
 	PushFunc                     func() error
 }
 
@@ -173,9 +173,9 @@ func (m *MockClient) AbortMerge() error {
 	return nil
 }
 
-func (m *MockClient) CommitMerge() error {
-	if m.CommitMergeFunc != nil {
-		return m.CommitMergeFunc()
+func (m *MockClient) VerifyMerge(branch string) error {
+	if m.VerifyMergeFunc != nil {
+		return m.VerifyMergeFunc(branch)
 	}
 	return nil
 }

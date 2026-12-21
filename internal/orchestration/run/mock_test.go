@@ -145,7 +145,6 @@ type mockGit struct {
 	needsMergeCalled           bool
 	mergeCalled                bool
 	abortMergeCalled           bool
-	commitMergeCalled          bool
 	pushCalled                 bool
 	fetchBranchCalls           int
 	mergeCalls                 int
@@ -250,9 +249,8 @@ func (m *mockGit) AbortMerge() error {
 	return nil
 }
 
-func (m *mockGit) CommitMerge() error {
-	m.commitMergeCalled = true
-	m.order = append(m.order, "commit-merge")
+func (m *mockGit) VerifyMerge(branch string) error {
+	m.order = append(m.order, "verify-merge")
 	return nil
 }
 

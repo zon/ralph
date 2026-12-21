@@ -200,7 +200,6 @@ type mockGitClient struct {
 	mergeCalled       bool
 	mergeCalls        int
 	abortMergeCalled  bool
-	commitMergeCalled bool
 	pushCalled        bool
 	pushCalls         int
 	lastFetchedBranch string
@@ -279,8 +278,7 @@ func (m *mockGitClient) AbortMerge() error {
 	return nil
 }
 
-func (m *mockGitClient) CommitMerge() error {
-	m.commitMergeCalled = true
+func (m *mockGitClient) VerifyMerge(branch string) error {
 	return nil
 }
 
