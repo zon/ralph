@@ -9,7 +9,7 @@ Ralph's agents run through the OpenCode CLI. Ralph embeds most prompts as instru
 * Changelog - describe changes when there is no report. Writes `report.md`.
 * PR summary - write the pull request description from the commit log. Writes a temporary file.
 * Service fix - diagnose a service that failed to start. Writes repository code.
-* Merge conflicts - resolve conflicts, run tests, and stage the result. Writes repository code.
+* Merge conflicts - resolve conflicts, run tests, and commit the merge. Writes repository code.
 * Loop - run a configured step list. Writes `report.md`.
 * Loop slug - propose a slug from steps. Writes a temporary file.
 * Prompt slug - propose a branch slug from the prompt before the pass and from the commit log before the pull request. Writes a temporary file.

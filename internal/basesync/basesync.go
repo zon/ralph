@@ -12,11 +12,11 @@ type GitClient interface {
 	NeedsMerge(branch string) (bool, error)
 	Merge(branch string) error
 	AbortMerge() error
-	CommitMerge() error
+	VerifyMerge(branch string) error
 }
 
 // AIClient resolves a conflicting merge by running the configured agent to
-// resolve the conflicts, run the tests, and stage the result.
+// resolve the conflicts, run the tests, and commit the merge.
 type AIClient interface {
 	ResolveMergeConflicts(baseBranch, projectBranch string) error
 }
@@ -29,12 +29,12 @@ type OutputClient interface {
 // Sync fetches the base branch and merges it into the working branch when the
 // base branch is not already contained, before the first iteration. A fetch
 // failure is warned about and skipped. A conflicting merge is aborted and
-// handed to the configured AI agent to resolve, run tests, and stage; a
-// successful resolution is then committed so the merge is complete. A failed
-// resolution is returned so execution stops, and the merge the agent left
-// behind is aborted so the repository is not left mid-merge; a failed abort is
-// warned about and joined with the returned error. It reports whether a merge
-// was performed.
+// handed to the configured AI agent to resolve, run tests, and commit. Ralph
+// verifies that the merge is complete and leaves no mid-merge state behind. A
+// failed resolution is returned so execution stops, and the merge the agent
+// left behind is aborted so the repository is not left mid-merge; a failed
+// abort is warned about and joined with the returned error. It reports whether
+// a merge was performed.
 func Sync(git GitClient, ai AIClient, output OutputClient, base, projectBranch string, inWorktree bool) (bool, error) {
 	if base == "" {
 		return false, nil
@@ -56,15 +56,16 @@ func Sync(git GitClient, ai AIClient, output OutputClient, base, projectBranch s
 		if abortErr != nil {
 			output.Warnf("Failed to abort the conflicting merge of %q: %v", baseRef, abortErr)
 		}
-		if err := ai.ResolveMergeConflicts(baseRef, projectBranch); err != nil {
+		resolveErr := ai.ResolveMergeConflicts(baseRef, projectBranch)
+		if resolveErr == nil {
+			resolveErr = git.VerifyMerge(baseRef)
+		}
+		if resolveErr != nil {
 			cleanupErr := git.AbortMerge()
 			if abortErr != nil || cleanupErr != nil {
-				return false, errors.Join(err, abortErr, cleanupErr)
+				return false, errors.Join(resolveErr, abortErr, cleanupErr)
 			}
-			return false, err
-		}
-		if err := git.CommitMerge(); err != nil {
-			return false, err
+			return false, resolveErr
 		}
 		return true, nil
 	}

@@ -872,7 +872,7 @@ func TestAgentClientFixServiceStartupReceivesConfiguredAgent(t *testing.T) {
 
 // TestAgentClientResolveMergeConflictsInvokesAgent asserts the configured agent
 // is invoked with instructions to resolve the conflict between the base and
-// project branches, run the tests, and stage the resolved files.
+// project branches, run the tests, and commit the merge.
 func TestAgentClientResolveMergeConflictsInvokesAgent(t *testing.T) {
 	var capturedPrompt string
 	mockOC := &opencode.MockOC{
@@ -890,6 +890,7 @@ func TestAgentClientResolveMergeConflictsInvokesAgent(t *testing.T) {
 	assert.Contains(t, capturedPrompt, "git merge main")
 	assert.Contains(t, capturedPrompt, "Run tests", "the agent is told to run the tests")
 	assert.Contains(t, capturedPrompt, "git add", "the agent is told to stage the resolved files")
+	assert.Contains(t, capturedPrompt, "git commit --no-edit", "the agent is told to commit the merge")
 }
 
 // TestAgentClientResolveMergeConflictsReturnsAgentError asserts a failed

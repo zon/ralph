@@ -80,16 +80,78 @@ func TestMerge_Conflict(t *testing.T) {
 	assert.Contains(t, err.Error(), "merge failed")
 }
 
-// TestCommitMerge completes a conflicting merge after the resolved files are
-// staged, the way the AI conflict resolution leaves the repository.
-func TestCommitMerge(t *testing.T) {
+// TestVerifyMerge checks the verification synchronization performs after the
+// AI agent resolves a conflicting merge.
+func TestVerifyMerge(t *testing.T) {
+	t.Run("committed clean merge passes", func(t *testing.T) {
+		tempDir, featureBranch := setupConflictingMerge(t)
+
+		require.NoError(t, os.WriteFile(filepath.Join(tempDir, "conflict.txt"), []byte("resolved content"), 0644))
+		require.NoError(t, StageFile("conflict.txt"))
+		_, err := runGit("commit", "--no-edit")
+		require.NoError(t, err)
+
+		require.NoError(t, VerifyMerge(featureBranch))
+	})
+
+	t.Run("merge in progress fails", func(t *testing.T) {
+		_, featureBranch := setupConflictingMerge(t)
+
+		err := VerifyMerge(featureBranch)
+		require.Error(t, err)
+		assert.ErrorContains(t, err, "in progress")
+	})
+
+	t.Run("uncommitted changes fail", func(t *testing.T) {
+		tempDir, featureBranch := setupConflictingMerge(t)
+
+		require.NoError(t, os.WriteFile(filepath.Join(tempDir, "conflict.txt"), []byte("resolved content"), 0644))
+		require.NoError(t, StageFile("conflict.txt"))
+		_, err := runGit("commit", "--no-edit")
+		require.NoError(t, err)
+		require.NoError(t, os.WriteFile(filepath.Join(tempDir, "leftover.txt"), []byte("dirty"), 0644))
+
+		err = VerifyMerge(featureBranch)
+		require.Error(t, err)
+		assert.ErrorContains(t, err, "uncommitted changes")
+	})
+
+	t.Run("unmerged branch fails", func(t *testing.T) {
+		tempDir := setupTestRepo(t)
+		t.Chdir(tempDir)
+
+		base, err := GetCurrentBranch()
+		require.NoError(t, err)
+		require.NoError(t, CheckoutOrCreateBranch("unmerged-feature"))
+		writeAndCommit(t, tempDir, "feature.txt", "feature commit")
+		require.NoError(t, CheckoutBranch(base))
+
+		err = VerifyMerge("unmerged-feature")
+		require.Error(t, err)
+		assert.ErrorContains(t, err, "was not merged")
+	})
+
+	t.Run("missing branch fails", func(t *testing.T) {
+		tempDir := setupTestRepo(t)
+		t.Chdir(tempDir)
+
+		err := VerifyMerge("does-not-exist")
+		require.Error(t, err)
+		assert.ErrorContains(t, err, "failed to verify merge")
+	})
+}
+
+// setupConflictingMerge creates a feature branch and a base branch that
+// conflict, then leaves the conflict in progress on the base branch.
+func setupConflictingMerge(t *testing.T) (string, string) {
+	t.Helper()
 	tempDir := setupTestRepo(t)
 	t.Chdir(tempDir)
 
 	base, err := GetCurrentBranch()
 	require.NoError(t, err)
 
-	featureBranch := "commit-merge-feature"
+	featureBranch := "conflict-feature"
 	require.NoError(t, CheckoutOrCreateBranch(featureBranch))
 	writeAndCommit(t, tempDir, "conflict.txt", "feature content")
 
@@ -97,22 +159,7 @@ func TestCommitMerge(t *testing.T) {
 	writeAndCommit(t, tempDir, "conflict.txt", "base content")
 
 	require.Error(t, Merge(featureBranch))
-
-	require.NoError(t, os.WriteFile(filepath.Join(tempDir, "conflict.txt"), []byte("resolved content"), 0644))
-	require.NoError(t, StageFile("conflict.txt"))
-
-	require.NoError(t, CommitMerge())
-
-	_, err = runGit("rev-parse", "--verify", "MERGE_HEAD")
-	require.Error(t, err, "MERGE_HEAD should not exist after the merge is committed")
-
-	status, err := runGit("status", "--porcelain")
-	require.NoError(t, err)
-	assert.Empty(t, status, "the resolved merge leaves a clean working tree")
-
-	subject, err := runGit("log", "-1", "--format=%s")
-	require.NoError(t, err)
-	assert.Contains(t, subject, featureBranch, "the merge commit keeps the message git prepared")
+	return tempDir, featureBranch
 }
 
 // TestNeedsMerge covers the check synchronization uses to skip a merge when the

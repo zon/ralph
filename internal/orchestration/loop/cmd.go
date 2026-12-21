@@ -35,7 +35,7 @@ type AIClient interface {
 	// PrintStats prints the accumulated AI token usage and cost statistics.
 	PrintStats()
 	// ResolveMergeConflicts resolves a base-branch merge conflict, runs the
-	// tests, and stages the resolved files.
+	// tests, and commits the merge.
 	ResolveMergeConflicts(baseBranch, projectBranch string) error
 }
 
@@ -71,7 +71,7 @@ type GitClient interface {
 	NeedsMerge(branch string) (bool, error)
 	Merge(branch string) error
 	AbortMerge() error
-	CommitMerge() error
+	VerifyMerge(branch string) error
 	Push() error
 }
 

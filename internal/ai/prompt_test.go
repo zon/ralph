@@ -565,6 +565,7 @@ func TestBuildResolveMergeConflictsPrompt(t *testing.T) {
 	assert.Contains(t, prompt, "git merge main")
 	assert.Contains(t, prompt, "Run tests", "the agent is told to run the tests")
 	assert.Contains(t, prompt, "git add", "the agent is told to stage the resolved files")
+	assert.Contains(t, prompt, "git commit --no-edit", "the agent is told to commit the merge")
 }
 
 func TestBuildLoopPrompt(t *testing.T) {
